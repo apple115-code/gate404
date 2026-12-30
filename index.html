@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06090d">
+<title>GATE 404: 봉쇄된 관제실</title>
+<style>
+:root{
+  --bg:#06090d; --slate:#0f1720; --slate2:#16212c; --line:#22313f;
+  --cyan:#29f0ff; --cyan-d:#13707b; --red:#ff3b4e; --amber:#ffb627;
+  --green:#39ff8a; --violet:#c98bff; --text:#c8d4e0; --dim:#6f8295;
+  --mono:Consolas,"D2Coding","Courier New",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;touch-action:manipulation}
+body{background:
+  radial-gradient(ellipse at 50% -10%,rgba(41,240,255,.08),transparent 60%),
+  radial-gradient(ellipse at 100% 100%,rgba(255,59,78,.05),transparent 50%),var(--bg);
+  overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:200;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+button{font:inherit;-webkit-user-select:none;user-select:none}
+.app{display:flex;flex-direction:column;gap:8px;max-width:1100px;margin:0 auto;padding:8px;
+  min-height:100vh;min-height:100dvh}
+
+/* ---------- TOP BAR ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(180deg,#101a24,#0b1219);border:1px solid var(--line);border-radius:8px;
+  padding:8px 12px;box-shadow:0 0 0 1px rgba(41,240,255,.04) inset}
+.hud-block{display:flex;flex-direction:column;line-height:1.15}
+.hud-block small{font-size:10px;letter-spacing:.22em;color:var(--dim)}
+.hud-room{color:var(--cyan);font-weight:700;letter-spacing:.06em;font-size:15px;text-shadow:0 0 8px rgba(41,240,255,.4)}
+.hud-timer{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--amber);
+  text-shadow:0 0 10px rgba(255,182,39,.5);letter-spacing:.06em}
+.hud-timer.danger{color:var(--red);text-shadow:0 0 12px rgba(255,59,78,.8);animation:pulse 1s infinite}
+.hud-pen{font-family:var(--mono);color:var(--red);font-size:14px}
+.hud-btns{display:flex;gap:6px}
+.btn{background:#0b131b;border:1px solid var(--cyan-d);color:var(--cyan);padding:7px 11px;border-radius:5px;
+  font-size:12px;letter-spacing:.08em;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:hover{background:#0f2029;box-shadow:0 0 10px rgba(41,240,255,.3)}
+.btn:active{transform:translateY(1px)}
+.btn.off{color:var(--dim);border-color:#2a3542}
+.btn.amber{color:var(--amber);border-color:#7a5a17}
+.btn.amber:hover{box-shadow:0 0 10px rgba(255,182,39,.3);background:#1a1508}
+.btn.danger{color:var(--red);border-color:#7a1c26}
+.btn.danger:hover{box-shadow:0 0 10px rgba(255,59,78,.35);background:#1d0a0d}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.big{font-size:15px;padding:12px 26px;letter-spacing:.18em}
+
+/* ---------- STAGE ---------- */
+.stage-wrap{position:relative;display:flex;justify-content:center}
+.stage{position:relative;width:min(100%, max(330px, calc((100vh - 300px) * 1.6)));
+  width:min(100%, max(330px, calc((100dvh - 300px) * 1.6)));
+  aspect-ratio:8/5;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#000;
+  box-shadow:0 0 30px rgba(0,0,0,.6),0 0 0 1px rgba(41,240,255,.05) inset}
+.stage svg.room{display:block;width:100%;height:100%}
+.stage.shake{animation:shake .4s}
+.nav{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:42px;height:70px;
+  background:rgba(6,12,18,.72);border:1px solid var(--cyan-d);color:var(--cyan);font-size:22px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:.15s}
+.nav:hover{background:rgba(15,40,50,.9);box-shadow:0 0 14px rgba(41,240,255,.4)}
+.nav.left{left:6px}.nav.right{right:6px}
+.nav:disabled{opacity:.15;pointer-events:none}
+.room-dots{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:6}
+.room-dots span{width:22px;height:4px;border-radius:2px;background:#24323f}
+.room-dots span.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.obj-label{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;pointer-events:none;
+  font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--cyan);background:rgba(4,9,14,.8);
+  border:1px solid var(--cyan-d);padding:4px 10px;border-radius:4px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.obj-label.show{opacity:1}
+.obj-label.use{color:var(--amber);border-color:#7a5a17}
+.hot{cursor:pointer;transition:filter .2s}
+.hot:hover{filter:drop-shadow(0 0 5px rgba(41,240,255,.85)) brightness(1.18)}
+.stage.using .hot:hover{filter:drop-shadow(0 0 6px rgba(255,182,39,.95)) brightness(1.2)}
+.svg-sign{font:700 13px Consolas,monospace;fill:#2fd8e8;letter-spacing:4px;opacity:.75}
+.tiny{font:9px Consolas,monospace;fill:#8fb3c9}
+.tiny2{font:7px Consolas,monospace;fill:#7fa1b6}
+.seg{font:700 18px Consolas,monospace}
+.blink{animation:blink 1s steps(2) infinite}
+.blink-slow{animation:blink 2.2s steps(2) infinite}
+.led{animation:led 1.6s infinite}
+.flicker{animation:flicker 5s infinite}
+.beacon{animation:beacon 1.2s infinite}
+.uvfade{animation:uvin 1.4s ease-out}
+
+/* ---------- BOTTOM ---------- */
+.bottom{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}
+.panel{background:linear-gradient(180deg,#0f1720,#0b1218);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.panel h3{font-size:10px;letter-spacing:.25em;color:var(--dim);margin-bottom:6px;font-weight:600;display:flex;justify-content:space-between}
+.log{height:118px;overflow-y:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55;padding-right:4px;
+  -webkit-user-select:text;user-select:text}
+.log div{border-left:2px solid transparent;padding-left:6px}
+.log .t{color:#4b5d6f;margin-right:6px}
+.log .warn{color:#ff6b78;border-left-color:var(--red)}
+.log .ok{color:#5dffa0;border-left-color:var(--green)}
+.log .info{color:#8ff4ff}
+.log .item{color:var(--amber);border-left-color:var(--amber)}
+.log .sys{color:var(--dim)}
+.inv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.slot{aspect-ratio:1;max-height:84px;background:#081017;border:1px dashed #283849;border-radius:6px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--dim);cursor:default;transition:.15s;position:relative}
+.slot.filled{border-style:solid;border-color:var(--cyan-d);cursor:pointer;color:var(--text)}
+.slot.filled:hover{box-shadow:0 0 10px rgba(41,240,255,.3) inset}
+.slot.sel{border-color:var(--amber);box-shadow:0 0 12px rgba(255,182,39,.45) inset,0 0 10px rgba(255,182,39,.3);color:var(--amber)}
+.slot svg{width:58%;height:58%}
+.slot .nm{font-size:10px;text-align:center;line-height:1.1;padding:0 2px}
+.slot.new{animation:newitem 1s ease-out}
+
+/* ---------- MODAL ---------- */
+.overlay{position:fixed;inset:0;background:rgba(2,5,8,.84);display:none;align-items:center;justify-content:center;
+  z-index:50;padding:10px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.overlay.show{display:flex;animation:fadein .2s}
+.modal{background:linear-gradient(180deg,#0f1822,#090f15);border:1px solid var(--cyan-d);border-radius:10px;width:min(600px,100%);
+  max-height:94vh;max-height:94dvh;overflow:auto;box-shadow:0 0 40px rgba(41,240,255,.14),0 20px 60px rgba(0,0,0,.6)}
+.modal.wide{width:min(900px,100%)}
+.modal.small{width:min(360px,100%)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:#0c141c;z-index:2}
+.modal-title{color:var(--cyan);letter-spacing:.14em;font-size:13px;font-weight:700;font-family:var(--mono)}
+.modal-close{background:none;border:1px solid #2a3846;color:var(--dim);width:30px;height:30px;border-radius:5px;cursor:pointer;font-size:16px}
+.modal-close:hover{color:var(--red);border-color:var(--red)}
+.modal-body{padding:14px}
+.mdesc{font-size:13px;line-height:1.6;color:#aebdcb;margin-bottom:10px}
+.amb{color:var(--amber)}.cy{color:var(--cyan)}.rd{color:var(--red)}.gr{color:var(--green)}.vi{color:var(--violet)}.dm{color:var(--dim)}
+pre.screen,.screen{font-family:var(--mono);background:#02070b;border:1px solid #12303a;color:#8ff7ff;padding:12px;font-size:12.5px;
+  line-height:1.6;white-space:pre-wrap;word-break:break-word;border-radius:6px;box-shadow:0 0 20px rgba(41,240,255,.06) inset;
+  -webkit-user-select:text;user-select:text}
+.alpha{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;margin-top:10px;font-family:var(--mono);font-size:11px;text-align:center}
+.alpha div{background:#07121a;border:1px solid #143040;border-radius:3px;padding:3px 0;color:var(--cyan)}
+.alpha div small{display:block;color:var(--dim);font-size:9px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.center{justify-content:center}
+
+/* keypad */
+.kp{display:flex;flex-direction:column;align-items:center;gap:12px}
+.kp-desc{font-size:12.5px;color:#9fb0c0;text-align:center;line-height:1.5}
+.kp-display{width:100%;font-family:var(--mono);font-size:30px;letter-spacing:.1em;text-align:center;padding:10px;border-radius:6px;
+  background:#030a06;border:1px solid #1c4a2c;color:var(--green);text-shadow:0 0 10px rgba(57,255,138,.6)}
+.kp-display.bad{color:var(--red);border-color:#5a1820;text-shadow:0 0 10px rgba(255,59,78,.7)}
+.kp-display.good{color:var(--cyan);border-color:var(--cyan-d)}
+.kp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.kp-btn{height:54px;background:linear-gradient(180deg,#1a2531,#111922);border:1px solid #2c3c4c;color:#dfe9f2;font-family:var(--mono);
+  font-size:20px;border-radius:6px;cursor:pointer;transition:.1s}
+.kp-btn:hover{border-color:var(--cyan-d);box-shadow:0 0 10px rgba(41,240,255,.25)}
+.kp-btn:active{transform:scale(.96);background:#0f2a33}
+.kp-btn.fn{font-size:13px;color:var(--amber);letter-spacing:.1em}
+.kp-btn.fn[data-k="ENT"]{color:var(--green)}
+
+/* docs */
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.doc{display:flex;flex-direction:column;gap:8px;position:relative}
+.bp{background:linear-gradient(135deg,#e9edf1,#cfd6dd);color:#1b2530;border-radius:6px;padding:8px 10px;font-family:var(--mono);font-size:11px;position:relative;overflow:hidden}
+.bp::after{content:"";position:absolute;right:46px;top:0;bottom:0;border-left:2px dashed #9aa6b2}
+.bp-head{display:flex;justify-content:space-between;font-weight:700;color:#0b3a66;border-bottom:1px solid #9aa6b2;padding-bottom:4px;margin-bottom:5px;font-size:11px}
+.bp-head span{background:#0b3a66;color:#fff;padding:0 6px;border-radius:3px}
+.bp-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;padding-right:44px}
+.bp label,.pp label{display:block;font-size:8px;color:#5a6876;letter-spacing:.1em}
+.bp b{font-size:12px}
+.barcode{position:absolute;right:8px;top:10px;bottom:10px;width:30px;background:repeating-linear-gradient(0deg,#1b2530 0 2px,transparent 2px 4px,#1b2530 4px 5px,transparent 5px 8px)}
+.pp{background:linear-gradient(135deg,#1c2f4f,#13203a);border:1px solid #3a5684;border-radius:6px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:#dfe8f5}
+.pp-head{font-size:10px;color:#e6c76b;letter-spacing:.12em;border-bottom:1px solid #3a5684;padding-bottom:4px;margin-bottom:5px}
+.pp-grid{display:grid;grid-template-columns:42px 1fr;gap:8px}
+.pp-photo{width:42px;height:52px;background:linear-gradient(180deg,#4a5d78,#2c3b52);border-radius:3px;position:relative;overflow:hidden}
+.pp-photo::before{content:"";position:absolute;left:12px;top:8px;width:18px;height:18px;border-radius:50%;background:#7d8ea8}
+.pp-photo::after{content:"";position:absolute;left:5px;top:28px;width:32px;height:30px;border-radius:50% 50% 0 0;background:#7d8ea8}
+.pp label{color:#8ea3c4}
+.mrz{margin-top:6px;background:#0d1626;border-radius:3px;padding:4px 5px;font-size:9.5px;letter-spacing:.06em;color:#cfe0ff;word-break:break-all;line-height:1.4}
+.stamp{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid var(--red);color:var(--red);
+  font:900 26px var(--mono);letter-spacing:.2em;padding:4px 14px;border-radius:6px;background:rgba(40,0,6,.55);text-shadow:0 0 10px rgba(255,59,78,.6);pointer-events:none}
+.note{background:#1a1508;border:1px solid #6b4f12;color:#ffd77a;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.6;margin-top:12px}
+
+/* map */
+.rt{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12.5px;margin-top:10px}
+.rt th,.rt td{border:1px solid #1d3242;padding:6px 8px;text-align:center}
+.rt th{color:var(--dim);font-size:10px;letter-spacing:.15em;background:#08131c}
+.rt td{color:#cfe8f5}
+.rule{margin-top:10px;border:1px solid #6b4f12;background:#130f05;border-radius:6px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:#ffd27a}
+
+/* xray */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs .btn.act{background:#0f2a33;box-shadow:0 0 10px rgba(41,240,255,.35) inset}
+.xr{border:1px solid #12303a;border-radius:6px;overflow:hidden;background:#020812;position:relative}
+.xr svg{display:block;width:100%;height:auto}
+.xr .xtag{opacity:.05;transition:opacity .4s}
+.xr.metal .xtag{opacity:1}
+.xr.organic svg{filter:hue-rotate(70deg) saturate(1.4)}
+.xr.metal svg .xbody{opacity:.35}
+.xr::after{content:"";position:absolute;left:0;right:0;height:30%;top:-30%;background:linear-gradient(180deg,transparent,rgba(63,182,255,.12),transparent);animation:xscan 2.6s linear infinite;pointer-events:none}
+
+/* wires */
+.wires{display:flex;flex-direction:column;gap:8px}
+.wire{display:flex;align-items:center;gap:10px;background:#0a1118;border:1px solid #243444;border-radius:6px;padding:10px;cursor:pointer;color:var(--text);transition:.15s;text-align:left}
+.wire:hover{border-color:var(--wc);box-shadow:0 0 12px color-mix(in srgb,var(--wc) 40%,transparent)}
+.wire.used{opacity:.25;pointer-events:none}
+.wire-line{flex:1;height:10px;border-radius:5px;background:linear-gradient(180deg,var(--wc),color-mix(in srgb,var(--wc) 50%,#000));box-shadow:0 0 8px var(--wc)}
+.wire-lab{font-family:var(--mono);font-size:13px;min-width:110px;display:flex;justify-content:space-between;gap:8px}
+.wire-lab em{font-style:normal;color:var(--amber)}
+.slots{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;flex-wrap:wrap}
+.wslot{min-width:62px;height:40px;border:1px dashed #33475a;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;color:var(--dim)}
+.wslot.f{border-style:solid;border-color:var(--wc);color:var(--wc);box-shadow:0 0 8px color-mix(in srgb,var(--wc) 35%,transparent) inset}
+.arr{color:var(--dim)}
+
+/* terminal */
+.term{height:300px;overflow-y:auto;background:#010603;border:1px solid #143a22;color:#6dff9e;font-family:var(--mono);font-size:12.5px;
+  line-height:1.55;padding:10px;border-radius:6px;white-space:pre-wrap;word-break:break-word;text-shadow:0 0 6px rgba(57,255,138,.35);
+  -webkit-user-select:text;user-select:text}
+.term .r{color:#ff6b78;text-shadow:0 0 6px rgba(255,59,78,.5)}
+.term .c{color:#8ff7ff}
+.term .a{color:var(--amber)}
+.term .p{color:#3fbf6a}
+.cmds{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cmds .btn{color:var(--green);border-color:#1c5a33;font-family:var(--mono)}
+
+/* uv modal */
+.uvbox{background:#05020a;border:1px solid #3c2160;border-radius:6px;overflow:hidden}
+.uvbox svg{display:block;width:100%;height:auto}
+
+/* flash, overlays */
+.flash{position:fixed;inset:0;pointer-events:none;z-index:150;opacity:0;
+  background:radial-gradient(ellipse at center,rgba(255,30,50,.15),rgba(255,30,50,.55))}
+.flash.on{animation:flash .7s ease-out}
+.gflash{position:fixed;inset:0;pointer-events:none;z-index:150;opacity:0;background:radial-gradient(ellipse at center,rgba(57,255,138,.08),rgba(41,240,255,.3))}
+.gflash.on{animation:flash .8s ease-out}
+.full{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:14px;
+  background:radial-gradient(ellipse at center,rgba(10,20,30,.92),rgba(2,4,6,.98))}
+.full.show{display:flex;animation:fadein .4s}
+.card{width:min(640px,100%);max-height:94vh;max-height:94dvh;overflow:auto;background:linear-gradient(180deg,#0e1720,#080d12);border:1px solid var(--cyan-d);
+  border-radius:12px;padding:24px 22px;text-align:center;box-shadow:0 0 60px rgba(41,240,255,.15)}
+.card h1{font-family:var(--mono);font-size:clamp(26px,6vw,40px);letter-spacing:.12em;color:var(--cyan);text-shadow:0 0 18px rgba(41,240,255,.6)}
+.card h1 .r{color:var(--red);text-shadow:0 0 18px rgba(255,59,78,.7)}
+.card h2{font-size:13px;letter-spacing:.35em;color:var(--dim);margin:6px 0 16px;font-weight:600}
+.card p{font-size:14px;line-height:1.75;color:#b6c4d1;text-align:left;margin-bottom:10px}
+.card .brief{border-left:3px solid var(--amber);padding:8px 12px;background:#120f07;margin:14px 0;text-align:left;font-size:13px;line-height:1.7;color:#e8d2a0}
+.card.bad{border-color:#7a1c26;box-shadow:0 0 60px rgba(255,59,78,.2)}
+.card.bad h1{color:var(--red);text-shadow:0 0 18px rgba(255,59,78,.7)}
+.grade{font-family:var(--mono);font-size:96px;font-weight:900;line-height:1;margin:10px 0;color:var(--amber);text-shadow:0 0 30px rgba(255,182,39,.7)}
+.grade.S{color:var(--cyan);text-shadow:0 0 30px rgba(41,240,255,.8)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{background:#08121a;border:1px solid #1d3242;border-radius:6px;padding:10px 4px}
+.stats small{display:block;font-size:10px;color:var(--dim);letter-spacing:.15em}
+.stats b{font-family:var(--mono);font-size:20px;color:var(--text)}
+.gtable{font-size:11.5px;color:var(--dim);font-family:var(--mono);line-height:1.7;margin-top:8px}
+
+@keyframes pulse{50%{opacity:.45}}
+@keyframes blink{50%{opacity:.15}}
+@keyframes led{0%,100%{opacity:1}45%{opacity:.25}55%{opacity:.9}}
+@keyframes flicker{0%,100%{opacity:.35}92%{opacity:.35}93%{opacity:.05}94%{opacity:.4}96%{opacity:.1}97%{opacity:.35}}
+@keyframes beacon{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes uvin{from{opacity:0}to{opacity:1}}
+@keyframes flash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes newitem{0%{box-shadow:0 0 24px var(--amber);transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes xscan{from{top:-30%}to{top:100%}}
+.shake{animation:shake .4s}
+
+@media (max-width:760px){
+  .bottom{grid-template-columns:1fr}
+  .docs{grid-template-columns:1fr}
+  .hud-timer{font-size:24px}
+  .hud-room{font-size:13px}
+  .log{height:96px}
+  .nav{width:34px;height:56px;font-size:18px}
+  .stats b{font-size:16px}
+  .grade{font-size:72px}
+  .alpha{grid-template-columns:repeat(9,1fr)}
+}
+@media (max-width:480px){
+  .topbar{padding:6px 8px}
+  .btn{padding:6px 8px;font-size:11px}
+  .inv{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<!-- Shared SVG defs -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c141c"/><stop offset=".6" stop-color="#111c27"/><stop offset="1" stop-color="#0d1620"/>
+    </linearGradient>
+    <linearGradient id="gWall3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0f16"/><stop offset="1" stop-color="#101620"/>
+    </linearGradient>
+    <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d151c"/><stop offset="1" stop-color="#040709"/>
+    </linearGradient>
+    <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#46525f"/><stop offset=".5" stop-color="#2b3540"/><stop offset="1" stop-color="#1b232c"/>
+    </linearGradient>
+    <linearGradient id="gSteelV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#344150"/><stop offset="1" stop-color="#1a222b"/>
+    </linearGradient>
+    <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a1621"/><stop offset="1" stop-color="#4a0a11"/>
+    </linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#b9821c"/>
+    </linearGradient>
+    <radialGradient id="gScreen" cx=".5" cy=".5" r=".7">
+      <stop offset="0" stop-color="#0b2430"/><stop offset="1" stop-color="#030a10"/>
+    </radialGradient>
+    <radialGradient id="gUV" cx=".5" cy=".5" r=".6">
+      <stop offset="0" stop-color="#7a2bd6" stop-opacity=".55"/><stop offset="1" stop-color="#2a0a4a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gRedLight" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ff3b4e" stop-opacity=".6"/><stop offset="1" stop-color="#ff3b4e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hazard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="#141414"/><rect width="7" height="14" fill="#c8901c"/>
+    </pattern>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0V16" fill="none" stroke="#12283a" stroke-width=".6"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="hud-block">
+      <small>CURRENT ZONE</small>
+      <span class="hud-room" id="roomName">ROOM 1 · 보안 통제실</span>
+    </div>
+    <div class="hud-block" style="align-items:center">
+      <small>LOCKDOWN TIMER</small>
+      <span class="hud-timer" id="timer">20:00</span>
+    </div>
+    <div class="hud-block" style="align-items:center">
+      <small>PENALTY</small>
+      <span class="hud-pen" id="penalty">오답 0 · -0:00</span>
+    </div>
+    <div class="hud-btns">
+      <button class="btn amber" id="btnHint" title="현재 진행 단계의 힌트를 봅니다 (-60초)">HINT -60s</button>
+      <button class="btn" id="btnSound">♪ SOUND ON</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="room-dots" id="roomDots"><span></span><span></span><span></span></div>
+      <button class="nav left" id="navL" aria-label="이전 구역">◀</button>
+      <button class="nav right" id="navR" aria-label="다음 구역">▶</button>
+      <div id="roomHost" style="width:100%;height:100%"></div>
+      <div class="obj-label" id="objLabel"></div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <section class="panel">
+      <h3><span>SYSTEM LOG</span><span id="logCount">●</span></h3>
+      <div class="log" id="log"></div>
+    </section>
+    <section class="panel">
+      <h3><span>INVENTORY</span><span class="dm" id="invHint">아이템 클릭 → 대상 클릭</span></h3>
+      <div class="inv" id="inv"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="modal">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <span class="modal-title" id="modalTitle">TITLE</span>
+      <button class="modal-close" id="modalClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Start screen -->
+<div class="full show" id="startScreen">
+  <div class="card">
+    <h1>GATE <span class="r">404</span></h1>
+    <h2>봉쇄된 관제실 · LOCKDOWN PROTOCOL</h2>
+    <p>새벽 03:58. 인천공항 제2터미널 지하, 존재하지 않는 게이트 <b class="cy">404</b>의 보안 통제실.
+      야간 점검 중이던 당신은 갑작스러운 정전과 함께 <b class="rd">봉쇄 프로토콜</b>이 가동되며 갇혀 버렸다.</p>
+    <p>시스템 로그에는 위조 탑승권을 소지한 신원 불명의 승객이 남긴 흔적이 있다.
+      20분 뒤, 봉쇄 구역 전체가 <b class="rd">질소 소화 모드</b>로 전환된다.</p>
+    <div class="brief">
+      ▸ 3개 구역(보안 통제실 · 수하물 검색대 · 비상 서버실)을 ◀ ▶ 버튼으로 오가며 단서를 <b>교차 검증</b>하라.<br>
+      ▸ 아이템은 인벤토리에서 선택한 뒤, 사용할 오브젝트를 클릭한다.<br>
+      ▸ 비밀번호·퍼즐 오답 시 <b class="rd">30초 차감</b>. 힌트는 <b>60초 차감</b>.<br>
+      ▸ 메모장과 펜을 준비하면 도움이 된다. 모든 단서는 화면 안에 있다.
+    </div>
+    <button class="btn big" id="btnStart">SYSTEM ACCESS ▶</button>
+  </div>
+</div>
+
+<!-- End screen -->
+<div class="full" id="endScreen"><div class="card" id="endCard"></div></div>
+
+<div class="flash" id="flash"></div>
+<div class="gflash" id="gflash"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   CONSTANTS & PUZZLE DATA
+   ========================================================= */
+const TOTAL = 1200, PENALTY = 30, HINT_COST = 60;
+const SAFE_CODE = '4218';      // JFK 실제 게이트 42 + KE081 꼬리 81 역순 18
+const LOCKER_CODE = '9713';    // UV 순서 □ △ ✕ ○ → X-Ray 각인 9 7 1 3
+const TERM_KEY = '0352';       // 정전(03:58) 직전 마지막 '경보' 시각
+const OVERRIDE = '747104';     // 74 + (9713 가운데 두 자리 71) + 04
+const WIRE_ORDER = ['red','green','blue','amber'];
+const WIRES = {
+  red:   {name:'RED',   v:'3.3V', c:'#ff3b4e'},
+  green: {name:'GREEN', v:'5.0V', c:'#39ff8a'},
+  blue:  {name:'BLUE',  v:'5.0V', c:'#3f8cff'},
+  amber: {name:'AMBER', v:'9.0V', c:'#ffb627'}
+};
+const ROOM_NAMES = ['ROOM 1 · 보안 통제실','ROOM 2 · 수하물 검색대','ROOM 3 · 비상 서버실'];
+const MEMO_PLAIN = 'SAFE CODE = REAL GATE + REVERSED FLIGHT TAIL';
+const caesar = (s,k)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+260)%26+65));
+const MEMO_CIPHER = caesar(MEMO_PLAIN, 4);
+
+const ROUTES = [
+  {flt:'KE651', dest:'BKK', city:'BANGKOK',  gate:'23'},
+  {flt:'KE705', dest:'NRT', city:'TOKYO',    gate:'15'},
+  {flt:'KE901', dest:'CDG', city:'PARIS',    gate:'31'},
+  {flt:'KE081', dest:'JFK', city:'NEW YORK', gate:'42'}
+];
+
+const DOCS = [
+  {k:'A',
+   bp:{name:'KIM MINJUN', flt:'KE705', route:'ICN → NRT', gate:'15', seat:'14C', date:'30DEC26', board:'04:20'},
+   pp:{no:'M48201573', name:'KIM MINJUN', dob:'1994-03-11', sex:'M', exp:'2031-05-14',
+       mrz1:'PMKORKIM<<MINJUN<<<<<<<<<<<<<<<<<<<<', mrz2:'M48201573<8KOR9403114M3105147<<<<<<<'}},
+  {k:'B',
+   bp:{name:'LEE SEOYEON', flt:'KE651', route:'ICN → BKK', gate:'23', seat:'32A', date:'30DEC26', board:'04:45'},
+   pp:{no:'M71930244', name:'LEE SEOYEON', dob:'2001-08-23', sex:'F', exp:'2029-08-02',
+       mrz1:'PMKORLEE<<SEOYEON<<<<<<<<<<<<<<<<<<<', mrz2:'M71930244<2KOR0108239F2908026<<<<<<<'}},
+  {k:'C',
+   bp:{name:'PARK JIHO', flt:'KE081', route:'ICN → JFK', gate:'31', seat:'51K', date:'30DEC26', board:'05:10'},
+   pp:{no:'M20577815', name:'PARK JIHO', dob:'1989-07-27', sex:'M', exp:'2025-11-02',
+       mrz1:'PMKORPARK<<JIHUN<<<<<<<<<<<<<<<<<<<<', mrz2:'M20577815<5KOR8907275M2511021<<<<<<<'}}
+];
+const FORGED = 'C';
+
+const ITEMS = {
+  uv:   {name:'UV 손전등', desc:'365nm 자외선 손전등. 형광 잉크를 드러낼 수 있다.',
+         icon:'<svg viewBox="0 0 40 40"><rect x="4" y="16" width="20" height="9" rx="2" fill="#3b4652" stroke="#8fa3b5"/><rect x="8" y="18" width="4" height="5" fill="#c98bff"/><path d="M24 14 L32 10 L32 31 L24 27Z" fill="#59636e" stroke="#8fa3b5"/><path d="M34 13 L38 9 M34 20.5 L39 20.5 M34 28 L38 32" stroke="#c98bff" stroke-width="2" stroke-linecap="round"/></svg>'},
+  fuse: {name:'회로 기판(퓨즈)', desc:'비상 전원용 퓨즈 회로 기판. 전원 제어반 규격과 일치한다.',
+         icon:'<svg viewBox="0 0 40 40"><rect x="5" y="8" width="30" height="24" rx="2" fill="#0f5a34" stroke="#39ff8a"/><rect x="15" y="14" width="10" height="10" fill="#111" stroke="#7a8a96"/><path d="M5 12 H12 V18 M35 28 H28 V22 M18 8 V14 M22 32 V24 M8 26 H15" stroke="#ffb627" stroke-width="1.3" fill="none"/><rect x="2" y="17" width="3" height="6" fill="#ccc"/><rect x="35" y="17" width="3" height="6" fill="#ccc"/></svg>'},
+  card: {name:'마스터 카드키', desc:'GATE 404 전 구역 마스터 권한 카드. 출구 철문 리더기용.',
+         icon:'<svg viewBox="0 0 40 40"><rect x="4" y="9" width="32" height="22" rx="3" fill="url(#gGold)" stroke="#fff3c4" stroke-width=".8"/><rect x="8" y="14" width="8" height="7" rx="1" fill="#e9c35a" stroke="#7a5a17"/><path d="M8 17.5H16M12 14V21" stroke="#7a5a17" stroke-width=".7"/><rect x="4" y="24" width="32" height="3" fill="#2a1d05"/><text x="27" y="20" font-size="6" font-family="Consolas" text-anchor="middle" fill="#4a3205">404</text></svg>'}
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let S;
+function newState(){
+  return {room:0, inv:[], sel:null, f:{}, wrong:0, penalty:0, hints:0, timeLeft:TOTAL, elapsed:0,
+          running:false, over:false, term:[], xbag:0, xfilter:'standard', visited:[true,false,false]};
+}
+S = newState();
+
+/* =========================================================
+   DOM
+   ========================================================= */
+const $ = s=>document.querySelector(s);
+const roomHost=$('#roomHost'), stage=$('#stage'), objLabel=$('#objLabel');
+const logEl=$('#log'), invEl=$('#inv');
+const modal=$('#modal'), modalBox=$('#modalBox'), modalTitle=$('#modalTitle'), modalBody=$('#modalBody');
+let modalKey=null, modalOnClose=null;
+
+/* =========================================================
+   SOUND (Web Audio synthesis)
+   ========================================================= */
+const Snd = {
+  ctx:null, master:null, on:true, noiseBuf:null,
+  init(){
+    if(this.ctx){ if(this.ctx.state==='suspended') this.ctx.resume(); return; }
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.on ? 0.9 : 0;
+      this.master.connect(this.ctx.destination);
+      const len = this.ctx.sampleRate*2;
+      this.noiseBuf = this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+      const d = this.noiseBuf.getChannelData(0);
+      for(let i=0;i<len;i++) d[i] = Math.random()*2-1;
+      this.ambient();
+    }catch(e){ this.ctx=null; }
+  },
+  tone(f,d,type,v,f2,delay){
+    if(!this.ctx) return;
+    type=type||'sine'; v=v||0.1; delay=delay||0;
+    const t=this.ctx.currentTime+delay;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(v,t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t+d+0.05);
+  },
+  noise(d,v,fc,delay,ftype){
+    if(!this.ctx) return;
+    const t=this.ctx.currentTime+(delay||0);
+    const src=this.ctx.createBufferSource(); src.buffer=this.noiseBuf;
+    const fl=this.ctx.createBiquadFilter(); fl.type=ftype||'bandpass'; fl.frequency.value=fc||2000;
+    const g=this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(v||0.1,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    src.connect(fl); fl.connect(g); g.connect(this.master);
+    src.start(t, Math.random()); src.stop(t+d+0.05);
+  },
+  ambient(){
+    const c=this.ctx;
+    const src=c.createBufferSource(); src.buffer=this.noiseBuf; src.loop=true;
+    const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=650;
+    const g=c.createGain(); g.gain.value=0.022;
+    src.connect(lp); lp.connect(g); g.connect(this.master); src.start();
+    const hum=c.createOscillator(); hum.type='sine'; hum.frequency.value=55;
+    const hg=c.createGain(); hg.gain.value=0.014;
+    hum.connect(hg); hg.connect(this.master); hum.start();
+    const hum2=c.createOscillator(); hum2.type='triangle'; hum2.frequency.value=110.4;
+    const hg2=c.createGain(); hg2.gain.value=0.004;
+    hum2.connect(hg2); hg2.connect(this.master); hum2.start();
+  },
+  click(){ this.tone(2400,.035,'square',.035); },
+  key(){ this.tone(1050+Math.random()*250,.07,'square',.05); this.noise(.03,.03,4000); },
+  error(){ this.tone(190,.28,'sawtooth',.16,120); this.tone(196,.28,'square',.06,128,.01); this.tone(150,.4,'sawtooth',.14,85,.3); },
+  deny(){ this.tone(320,.12,'square',.07); this.tone(240,.16,'square',.07,null,.12); },
+  unlock(){ [523,659,784,1047].forEach((f,i)=>this.tone(f,.22,'triangle',.12,null,i*.08)); this.noise(.3,.09,2500,.34,'highpass'); this.tone(95,.25,'sine',.25,45,.34); },
+  pickup(){ this.tone(880,.12,'sine',.1,1760); this.tone(1320,.18,'triangle',.07,null,.09); },
+  beep(){ this.tone(1320,.09,'sine',.022); this.tone(1320,.09,'sine',.018,null,.16); },
+  tick(){ this.tone(980,.05,'square',.035); },
+  uv(){ this.tone(60,.6,'sawtooth',.05,120); this.noise(.6,.04,6000,0,'highpass'); this.tone(2200,.4,'sine',.03,3400,.1); },
+  power(){ this.tone(40,1.2,'sawtooth',.12,180); this.tone(80,1.2,'sine',.1,360); this.noise(.5,.06,800,.6,'lowpass'); },
+  type(){ this.tone(1800+Math.random()*600,.02,'square',.02); },
+  win(){ [392,523,659,784,1047,1319].forEach((f,i)=>this.tone(f,.5,'triangle',.11,null,i*.12)); this.tone(65,1.5,'sine',.2,40,.1); },
+  lose(){ this.tone(440,1.6,'sawtooth',.14,55); this.tone(445,1.6,'square',.05,57); this.noise(1.6,.08,500,0,'lowpass'); },
+  toggle(){
+    this.on=!this.on;
+    if(this.master && this.ctx) this.master.gain.setTargetAtTime(this.on?0.9:0,this.ctx.currentTime,.05);
+  }
+};
+
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+const fmt = s=>{ s=Math.max(0,Math.round(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+const shuffle = a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+function log(msg, cls){
+  const d=document.createElement('div');
+  d.className=cls||'';
+  d.innerHTML='<span class="t">['+fmt(S.elapsed)+']</span>'+msg;
+  logEl.appendChild(d);
+  while(logEl.children.length>120) logEl.removeChild(logEl.firstChild);
+  logEl.scrollTop=logEl.scrollHeight;
+}
+function flash(good){
+  const el=good?$('#gflash'):$('#flash');
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  if(!good){ stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+}
+function penalty(reason){
+  if(S.over) return;
+  S.wrong++; S.penalty+=PENALTY;
+  S.timeLeft=Math.max(0,S.timeLeft-PENALTY);
+  flash(false); Snd.error();
+  log('✖ '+reason+' — <b>패널티 -30초</b>','warn');
+  renderHUD();
+  if(S.timeLeft<=0) gameOver();
+}
+function shakeEl(el){ if(!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* =========================================================
+   HUD
+   ========================================================= */
+function renderHUD(){
+  $('#roomName').textContent=ROOM_NAMES[S.room];
+  const t=$('#timer'); t.textContent=fmt(S.timeLeft);
+  t.classList.toggle('danger', S.timeLeft<=120);
+  $('#penalty').textContent='오답 '+S.wrong+' · -'+fmt(S.penalty)+(S.hints?' · 힌트 '+S.hints:'');
+  const sb=$('#btnSound'); sb.textContent=Snd.on?'♪ SOUND ON':'♪ SOUND OFF'; sb.classList.toggle('off',!Snd.on);
+  $('#navL').disabled = S.room===0;
+  $('#navR').disabled = S.room===2;
+  [...$('#roomDots').children].forEach((d,i)=>d.classList.toggle('on',i===S.room));
+}
+
+/* =========================================================
+   INVENTORY
+   ========================================================= */
+function addItem(id){
+  if(S.inv.includes(id)) return;
+  S.inv.push(id); Snd.pickup(); flash(true);
+  log('▣ 아이템 획득: <b>'+ITEMS[id].name+'</b> — '+ITEMS[id].desc,'item');
+  renderInv(id);
+}
+function removeItem(id){
+  S.inv=S.inv.filter(x=>x!==id);
+  if(S.sel===id) S.sel=null;
+  renderInv();
+}
+function renderInv(newId){
+  let h='';
+  for(let i=0;i<4;i++){
+    const id=S.inv[i];
+    if(id){
+      h+='<div class="slot filled'+(S.sel===id?' sel':'')+(newId===id?' new':'')+'" data-item="'+id+'" title="'+ITEMS[id].desc+'">'+ITEMS[id].icon+'<span class="nm">'+ITEMS[id].name+'</span></div>';
+    } else h+='<div class="slot"><span class="nm">EMPTY</span></div>';
+  }
+  invEl.innerHTML=h;
+  stage.classList.toggle('using', !!S.sel);
+  $('#invHint').textContent = S.sel ? ('사용 중: '+ITEMS[S.sel].name) : '아이템 클릭 → 대상 클릭';
+  $('#invHint').className = S.sel ? 'amb' : 'dm';
+}
+invEl.addEventListener('click',e=>{
+  const s=e.target.closest('[data-item]'); if(!s || S.over) return;
+  Snd.click();
+  const id=s.dataset.item;
+  if(S.sel===id){ S.sel=null; log('선택 해제: '+ITEMS[id].name,'sys'); }
+  else { S.sel=id; log('▶ <b>'+ITEMS[id].name+'</b> 선택됨 — 사용할 대상을 클릭하라.','info'); }
+  renderInv();
+});
+function useFail(){
+  log('['+ITEMS[S.sel].name+'] 이(가) 여기에는 아무 반응이 없다.','sys');
+  Snd.deny(); S.sel=null; renderInv();
+}
+
+/* =========================================================
+   SVG HELPERS
+   ========================================================= */
+function sym(t,x,y,s,col,sw){
+  sw=sw||2.5;
+  const st='fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linejoin="round" stroke-linecap="round"';
+  switch(t){
+    case 'tri':  return '<path d="M'+x+' '+(y-s)+' L'+(x+s*0.95)+' '+(y+s*0.7)+' L'+(x-s*0.95)+' '+(y+s*0.7)+'Z" '+st+'/>';
+    case 'circ': return '<circle cx="'+x+'" cy="'+y+'" r="'+(s*0.85)+'" '+st+'/>';
+    case 'sq':   return '<rect x="'+(x-s*0.78)+'" y="'+(y-s*0.78)+'" width="'+(s*1.56)+'" height="'+(s*1.56)+'" '+st+'/>';
+    case 'x':    return '<path d="M'+(x-s*0.8)+' '+(y-s*0.8)+' L'+(x+s*0.8)+' '+(y+s*0.8)+' M'+(x+s*0.8)+' '+(y-s*0.8)+' L'+(x-s*0.8)+' '+(y+s*0.8)+'" '+st+'/>';
+    case 'dia':  return '<path d="M'+x+' '+(y-s)+' L'+(x+s*0.75)+' '+y+' L'+x+' '+(y+s)+' L'+(x-s*0.75)+' '+y+'Z" '+st+'/>';
+    case 'star': {
+      let p='';
+      for(let i=0;i<10;i++){ const r=i%2?s*0.42:s, a=-Math.PI/2+i*Math.PI/5; p+=(i?'L':'M')+(x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1)+' '; }
+      return '<path d="'+p+'Z" '+st+'/>';
+    }
+  }
+  return '';
+}
+function base(title, wallGrad){
+  let s='<rect width="800" height="500" fill="url(#'+(wallGrad||'gWall')+')"/>';
+  for(let x=100;x<800;x+=140) s+='<line x1="'+x+'" y1="20" x2="'+x+'" y2="358" stroke="#0b131b" stroke-width="2"/><line x1="'+(x+2)+'" y1="20" x2="'+(x+2)+'" y2="358" stroke="#18232e" stroke-width="1"/>';
+  s+='<rect y="360" width="800" height="140" fill="url(#gFloor)"/>';
+  for(let i=0;i<10;i++){ const x=i*100-50; s+='<line x1="'+(x+50)+'" y1="360" x2="'+((x+50-400)*2.3+400)+'" y2="500" stroke="#0e171f" stroke-width="1.4"/>'; }
+  [376,400,436,490].forEach(y=>{ s+='<line x1="0" y1="'+y+'" x2="800" y2="'+y+'" stroke="#0e171f" stroke-width="1.2"/>'; });
+  s+='<rect y="354" width="800" height="7" fill="#17222d"/><rect y="354" width="800" height="1" fill="#2a3a4a"/>';
+  s+='<rect width="800" height="18" fill="#04070a"/><rect x="60" y="18" width="680" height="3" fill="#29f0ff" class="flicker"/>';
+  s+='<rect x="60" y="21" width="680" height="40" fill="url(#gUV)" opacity="0"/>';
+  s+='<text x="400" y="46" text-anchor="middle" class="svg-sign">'+title+'</text>';
+  return s;
+}
+const hit=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="rgba(0,0,0,0)"/>';
+
+/* =========================================================
+   ROOM 1 : SECURITY CONTROL
+   ========================================================= */
+function room1(){
+  const f=S.f;
+  let s='<svg class="room" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">';
+  s+=base('SECURITY CONTROL · SECTOR 404');
+
+  // CCTV
+  s+='<g><rect x="250" y="20" width="6" height="14" fill="#2a3542"/><path d="M236 34 L272 30 L274 44 L238 48Z" fill="#2c3846" stroke="#46566a"/><circle cx="240" cy="42" r="3" fill="#ff3b4e" class="blink"/></g>';
+
+  // Clock (stopped at 03:58)
+  s+='<g class="hot" data-id="clock" data-name="벽시계">'+hit(498,58,84,40)+
+     '<rect x="500" y="60" width="80" height="34" rx="4" fill="#05090d" stroke="#2c3a48" stroke-width="2"/>'+
+     '<text x="540" y="84" text-anchor="middle" font-family="Consolas,monospace" font-size="20" font-weight="700" fill="#ff3b4e" filter="url(#glow)" class="blink-slow">03:58</text></g>';
+
+  // Route map frame
+  s+='<g class="hot" data-id="map" data-name="벽면 노선도 액자">'+
+     '<rect x="34" y="74" width="180" height="140" rx="3" fill="#3a2a14" stroke="#9c7a3c" stroke-width="3"/>'+
+     '<rect x="43" y="83" width="162" height="122" fill="#07121c"/>'+
+     '<rect x="43" y="83" width="162" height="122" fill="url(#grid)"/>'+
+     '<text x="124" y="95" text-anchor="middle" class="tiny2" fill="#ffb627">ROUTE MAP · T2 INTL</text>'+
+     '<path d="M78 160 Q120 100 170 108" stroke="#29f0ff" fill="none" stroke-width="1.4" stroke-dasharray="3 2"/>'+
+     '<path d="M78 160 Q140 124 190 138" stroke="#29f0ff" fill="none" stroke-width="1.4" stroke-dasharray="3 2"/>'+
+     '<path d="M78 160 Q130 168 178 174" stroke="#ffb627" fill="none" stroke-width="1.4" stroke-dasharray="3 2"/>'+
+     '<path d="M78 160 Q100 196 150 194" stroke="#ffb627" fill="none" stroke-width="1.4" stroke-dasharray="3 2"/>'+
+     '<circle cx="78" cy="160" r="5" fill="#29f0ff" filter="url(#glow)"/>'+
+     '<text x="62" y="178" class="tiny">ICN</text>'+
+     '<circle cx="170" cy="108" r="2.5" fill="#fff"/><text x="150" y="104" class="tiny2">BKK</text>'+
+     '<circle cx="190" cy="138" r="2.5" fill="#fff"/><text x="172" y="133" class="tiny2">NRT</text>'+
+     '<circle cx="178" cy="174" r="2.5" fill="#fff"/><text x="160" y="186" class="tiny2">CDG</text>'+
+     '<circle cx="150" cy="194" r="2.5" fill="#fff"/><text x="118" y="200" class="tiny2">JFK</text>'+
+     '</g>';
+
+  // Monitor desk
+  s+='<g class="hot" data-id="monitor" data-name="관제 모니터">';
+  s+='<rect x="270" y="222" width="10" height="78" fill="#18212a"/><rect x="390" y="222" width="10" height="78" fill="#18212a"/><rect x="510" y="222" width="10" height="78" fill="#18212a"/>';
+  // left screen
+  s+='<rect x="226" y="150" width="98" height="72" rx="3" fill="url(#gScreen)" stroke="#2b3b4b" stroke-width="3"/>';
+  for(let i=0;i<6;i++) s+='<rect x="234" y="'+(160+i*9)+'" width="'+[70,52,64,40,76,58][i]+'" height="3" fill="'+(i===3?'#ff3b4e':'#29f0ff')+'" opacity=".6"/>';
+  // center screen
+  s+='<rect x="334" y="122" width="124" height="100" rx="3" fill="url(#gScreen)" stroke="#2b3b4b" stroke-width="3"/>';
+  s+='<rect x="342" y="130" width="108" height="18" fill="#3a0710"/>';
+  s+='<text x="396" y="143" text-anchor="middle" font-family="Consolas" font-size="11" font-weight="700" fill="#ff3b4e" class="blink">! LOCKDOWN !</text>';
+  s+='<polyline points="342,200 356,190 368,196 380,172 392,186 404,160 416,178 428,170 440,190 450,184" fill="none" stroke="#29f0ff" stroke-width="1.5"/>';
+  s+='<text x="346" y="214" class="tiny2" fill="#ffb627">SYS LOG ▸ CLICK</text>';
+  // right screen
+  s+='<rect x="468" y="150" width="98" height="72" rx="3" fill="url(#gScreen)" stroke="#2b3b4b" stroke-width="3"/>';
+  s+='<circle cx="517" cy="186" r="26" fill="none" stroke="#1d6b75"/><circle cx="517" cy="186" r="14" fill="none" stroke="#1d6b75"/><line x1="517" y1="186" x2="538" y2="172" stroke="#29f0ff" stroke-width="1.5"/><circle cx="530" cy="196" r="2" fill="#ff3b4e" class="blink"/>';
+  // desk
+  s+='<rect x="212" y="298" width="368" height="14" fill="#223040"/><rect x="212" y="298" width="368" height="2" fill="#3a4c60"/>';
+  s+='<rect x="224" y="312" width="344" height="60" fill="#111a23"/><rect x="238" y="322" width="90" height="40" fill="#0c131a" stroke="#1f2b37"/><rect x="464" y="322" width="90" height="40" fill="#0c131a" stroke="#1f2b37"/>';
+  s+='<rect x="350" y="287" width="92" height="11" rx="2" fill="#2a3746"/><rect x="456" y="289" width="18" height="9" rx="4" fill="#2a3746"/>';
+  s+='<circle cx="560" cy="304" r="2.5" fill="#39ff8a" class="led"/>';
+  s+='</g>';
+
+  // Safe
+  s+='<g class="hot" data-id="safe" data-name="보안 금고">'+hit(30,262,180,150);
+  if(!f.safeOpen){
+    s+='<rect x="58" y="266" width="146" height="142" rx="6" fill="url(#gSteel)" stroke="#5a6774" stroke-width="2"/>'+
+       '<rect x="70" y="278" width="122" height="118" rx="4" fill="#28313b" stroke="#141a20" stroke-width="2"/>'+
+       '<circle cx="108" cy="338" r="24" fill="#1b2229" stroke="#73808d" stroke-width="3"/>'+
+       '<circle cx="108" cy="338" r="6" fill="#55626f"/>';
+    for(let i=0;i<12;i++){ const a=i*Math.PI/6; s+='<line x1="'+(108+Math.cos(a)*18)+'" y1="'+(338+Math.sin(a)*18)+'" x2="'+(108+Math.cos(a)*22)+'" y2="'+(338+Math.sin(a)*22)+'" stroke="#9aa6b2" stroke-width="1"/>'; }
+    s+='<rect x="148" y="288" width="34" height="14" rx="2" fill="#160406" stroke="#3d4b59"/><text x="165" y="299" text-anchor="middle" font-family="Consolas" font-size="9" fill="#ff3b4e">----</text>'+
+       '<rect x="148" y="306" width="34" height="44" rx="2" fill="#0a0f14" stroke="#3d4b59"/>';
+    for(let r=0;r<4;r++) for(let c=0;c<3;c++) s+='<rect x="'+(152+c*10)+'" y="'+(310+r*10)+'" width="7" height="7" rx="1" fill="#2c3946"/>';
+    s+='<rect x="160" y="356" width="8" height="30" rx="2" fill="#8a96a2"/><circle cx="186" cy="384" r="3" fill="#ff3b4e" class="blink"/>'+
+       '<text x="96" y="294" class="tiny2" fill="#9aa6b2">VAULT-4D</text>';
+  } else {
+    s+='<rect x="58" y="266" width="146" height="142" rx="6" fill="url(#gSteel)" stroke="#5a6774" stroke-width="2"/>'+
+       '<rect x="70" y="278" width="122" height="118" rx="2" fill="#07090c"/>'+
+       '<rect x="70" y="338" width="122" height="4" fill="#2a333d"/>';
+    if(!f.uvTaken){
+      s+='<g filter="url(#glow)"><rect x="96" y="320" width="40" height="14" rx="3" fill="#3b4652" stroke="#8fa3b5"/><path d="M136 318 L150 313 L150 339 L136 334Z" fill="#59636e" stroke="#8fa3b5"/><circle cx="150" cy="326" r="3" fill="#c98bff"/></g>';
+    }
+    s+='<path d="M58 266 L26 278 L26 404 L58 408Z" fill="url(#gSteelV)" stroke="#5a6774" stroke-width="2"/>'+
+       '<circle cx="190" cy="390" r="3" fill="#39ff8a"/>';
+  }
+  s+='</g>';
+
+  // Exit door
+  s+='<g class="hot" data-id="door" data-name="출구 철문 (EXIT)">';
+  s+='<rect x="642" y="46" width="76" height="22" rx="2" fill="#2a0508" stroke="#ff3b4e"/><text x="680" y="62" text-anchor="middle" font-family="Consolas" font-weight="700" font-size="13" fill="#ff3b4e" filter="url(#glow)">EXIT</text>';
+  s+='<rect x="590" y="72" width="180" height="290" fill="#0a0f14" stroke="#2c3946" stroke-width="4"/>';
+  s+='<rect x="602" y="84" width="156" height="278" fill="url(#gSteel)"/>';
+  s+='<line x1="680" y1="84" x2="680" y2="362" stroke="#0f151b" stroke-width="3"/>';
+  s+='<rect x="616" y="104" width="50" height="64" fill="#06121a" stroke="#3b4a58" stroke-width="2"/><rect x="694" y="104" width="50" height="64" fill="#06121a" stroke="#3b4a58" stroke-width="2"/>';
+  s+='<path d="M620 108 L640 108 L620 140Z" fill="#29f0ff" opacity=".06"/><path d="M698 108 L718 108 L698 140Z" fill="#29f0ff" opacity=".06"/>';
+  s+='<rect x="602" y="300" width="156" height="22" fill="url(#hazard)"/>';
+  s+='<rect x="664" y="200" width="6" height="40" rx="2" fill="#7c8894"/><rect x="690" y="200" width="6" height="40" rx="2" fill="#7c8894"/>';
+  s+='<rect x="722" y="184" width="28" height="40" rx="3" fill="#0a0f14" stroke="#3d4b59"/><rect x="727" y="190" width="18" height="5" rx="1" fill="'+(f.cardIn?'#39ff8a':'#ff3b4e')+'" class="'+(f.cardIn?'':'blink')+'"/>';
+  s+='<rect x="728" y="200" width="16" height="2" fill="#2c3946"/><rect x="728" y="205" width="16" height="2" fill="#2c3946"/>';
+  if(f.cardIn) s+='<rect x="730" y="210" width="12" height="18" rx="1" fill="url(#gGold)"/>';
+  s+='<rect x="722" y="232" width="28" height="48" rx="2" fill="#0a0f14" stroke="#3d4b59"/>';
+  for(let r=0;r<4;r++) for(let c=0;c<3;c++) s+='<rect x="'+(726+c*8)+'" y="'+(236+r*10)+'" width="6" height="7" rx="1" fill="'+(f.cardIn?'#1d4a55':'#2c3946')+'"/>';
+  s+='<text x="680" y="342" text-anchor="middle" class="tiny" fill="#1a1a1a">AUTHORIZED ONLY</text>';
+  s+='</g>';
+
+  // floor detail
+  s+='<ellipse cx="400" cy="470" rx="260" ry="18" fill="#29f0ff" opacity=".03"/>';
+  s+='</svg>';
+  return s;
+}
+
+/* =========================================================
+   ROOM 2 : BAGGAGE SCREENING
+   ========================================================= */
+function room2(){
+  const f=S.f;
+  let s='<svg class="room" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">';
+  s+=base('BAGGAGE SCREENING · LANE 4');
+
+  // Dark wall
+  s+='<g class="hot" data-id="uvwall" data-name="어두운 벽면">';
+  s+='<rect x="24" y="62" width="200" height="274" fill="#020407" stroke="#141c25" stroke-width="2"/>';
+  s+='<ellipse cx="80" cy="120" rx="34" ry="18" fill="#05080c"/><ellipse cx="170" cy="250" rx="40" ry="22" fill="#05080c"/><ellipse cx="120" cy="300" rx="50" ry="12" fill="#040609"/>';
+  s+='<rect x="34" y="72" width="70" height="16" fill="#2a2106" stroke="#7a5a17" stroke-width="1"/><text x="69" y="83" text-anchor="middle" class="tiny2" fill="#ffb627">MAINTENANCE</text>';
+  if(f.uv){
+    s+='<g class="uvfade">';
+    s+='<rect x="24" y="62" width="200" height="274" fill="url(#gUV)"/>';
+    s+='<text x="124" y="128" text-anchor="middle" font-family="Consolas" font-size="13" font-weight="700" fill="#d9a8ff" filter="url(#glow)">ORDER ▸</text>';
+    const seq=['sq','tri','x','circ'];
+    seq.forEach((t,i)=>{ const x=52+i*48; s+='<g filter="url(#glow)">'+sym(t,x,180,13,'#e2b8ff',3)+'</g>'; if(i<3) s+='<path d="M'+(x+18)+' 180 L'+(x+30)+' 180 M'+(x+26)+' 176 L'+(x+30)+' 180 L'+(x+26)+' 184" stroke="#b07ae6" stroke-width="1.6" fill="none"/>'; });
+    s+='<text x="124" y="240" text-anchor="middle" font-family="Consolas" font-size="15" font-weight="700" fill="#d9a8ff" filter="url(#glow)">LOCKER B-404</text>';
+    s+='<path d="M60 270 Q124 290 190 266" stroke="#b07ae6" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>';
+    s+='<text x="124" y="312" text-anchor="middle" font-family="Consolas" font-size="9" fill="#b07ae6">see what the machine sees</text>';
+    s+='</g>';
+  } else {
+    s+='<text x="124" y="206" text-anchor="middle" font-family="Consolas" font-size="8" fill="#0c1218">· · ·</text>';
+  }
+  s+='</g>';
+
+  // X-Ray scanner
+  s+='<g class="hot" data-id="xray" data-name="X-Ray 스캐너">';
+  s+='<rect x="380" y="166" width="10" height="10" fill="#1c252f"/>';
+  s+='<rect x="330" y="102" width="112" height="64" rx="3" fill="url(#gScreen)" stroke="#2b3b4b" stroke-width="3"/>';
+  s+='<rect x="350" y="116" width="72" height="38" rx="6" fill="none" stroke="#ff9d3b" stroke-width="1.5"/><rect x="358" y="124" width="30" height="18" fill="#3fb6ff" opacity=".5"/><circle cx="404" cy="136" r="7" fill="none" stroke="#3fb6ff"/>';
+  s+='<text x="386" y="112" text-anchor="middle" class="tiny2" fill="#29f0ff">SCAN VIEW</text>';
+  s+='<rect x="268" y="170" width="236" height="150" rx="8" fill="url(#gSteel)" stroke="#5a6774" stroke-width="2"/>';
+  s+='<rect x="298" y="226" width="176" height="94" rx="4" fill="#04070a"/>';
+  for(let i=0;i<11;i++) s+='<rect x="'+(300+i*16)+'" y="228" width="13" height="60" fill="#1b1f24" opacity=".85"/>';
+  s+='<text x="386" y="196" text-anchor="middle" class="tiny" fill="#c9d6e3">X-RAY · LANE 4</text>';
+  s+='<rect x="278" y="182" width="40" height="8" rx="2" fill="url(#hazard)"/><rect x="454" y="182" width="40" height="8" rx="2" fill="url(#hazard)"/>';
+  s+='<circle cx="490" cy="206" r="5" fill="#ffb627" class="blink"/>';
+  s+='<rect x="186" y="318" width="400" height="16" rx="8" fill="#1a232c" stroke="#33414f"/>';
+  for(let i=0;i<20;i++) s+='<line x1="'+(196+i*20)+'" y1="320" x2="'+(196+i*20)+'" y2="332" stroke="#2c3946"/>';
+  s+='<rect x="200" y="334" width="10" height="44" fill="#151d25"/><rect x="560" y="334" width="10" height="44" fill="#151d25"/>';
+  s+='<rect x="198" y="288" width="72" height="30" rx="6" fill="#3a2e24" stroke="#5a4636"/><path d="M220 288 Q234 274 248 288" fill="none" stroke="#5a4636" stroke-width="3"/><rect x="204" y="298" width="18" height="10" fill="#c9d6e3" opacity=".7"/>';
+  s+='<rect x="520" y="296" width="56" height="22" rx="3" fill="#1d2833" stroke="#33414f"/>';
+  s+='</g>';
+
+  // Bench & documents
+  s+='<g class="hot" data-id="docs" data-name="버려진 탑승권 & 여권">'+hit(36,340,210,100);
+  s+='<rect x="38" y="372" width="206" height="10" rx="3" fill="#2b3946"/><rect x="38" y="382" width="206" height="4" fill="#1a242e"/>';
+  s+='<rect x="54" y="386" width="8" height="44" fill="#1a242e"/><rect x="222" y="386" width="8" height="44" fill="#1a242e"/>';
+  s+='<rect x="68" y="358" width="30" height="20" rx="2" fill="#1c2f4f" stroke="#3a5684" transform="rotate(-10 83 368)"/>';
+  s+='<rect x="104" y="358" width="30" height="20" rx="2" fill="#1c2f4f" stroke="#3a5684" transform="rotate(7 119 368)"/>';
+  s+='<rect x="140" y="360" width="30" height="20" rx="2" fill="#1c2f4f" stroke="#3a5684" transform="rotate(-4 155 370)"/>';
+  s+='<rect x="96" y="362" width="66" height="13" fill="#d9dee3" transform="rotate(4 129 368)"/><rect x="150" y="364" width="8" height="9" fill="#1b2530" transform="rotate(4 129 368)"/>';
+  s+='<rect x="174" y="364" width="56" height="11" fill="#cfd6dd" transform="rotate(-12 202 370)"/>';
+  if(f.forged) s+='<text x="150" y="350" text-anchor="middle" font-family="Consolas" font-size="10" font-weight="700" fill="#ff3b4e">FORGED: C</text>';
+  s+='</g>';
+
+  // Lockers
+  s+='<g class="hot" data-id="locker" data-name="라커룸 사물함 (B-404)">';
+  s+='<rect x="584" y="64" width="190" height="300" fill="#0b1117" stroke="#22303d" stroke-width="2"/>';
+  for(let r=0;r<2;r++) for(let c=0;c<3;c++){
+    const x=590+c*60, y=70+r*146, num=401+r*3+c, target=(num===404);
+    if(target && f.lockerOpen){
+      s+='<rect x="'+x+'" y="'+y+'" width="58" height="142" fill="#040608"/>';
+      s+='<rect x="'+(x+4)+'" y="'+(y+80)+'" width="50" height="3" fill="#1d2833"/>';
+      if(!f.fuseTaken) s+='<g filter="url(#glow)"><rect x="'+(x+10)+'" y="'+(y+62)+'" width="38" height="18" rx="2" fill="#0f5a34" stroke="#39ff8a"/><rect x="'+(x+24)+'" y="'+(y+66)+'" width="10" height="10" fill="#111"/></g>';
+      s+='<path d="M'+x+' '+y+' L'+(x-22)+' '+(y+10)+' L'+(x-22)+' '+(y+134)+' L'+x+' '+(y+142)+'Z" fill="url(#gSteelV)" stroke="#4a5866"/>';
+    } else {
+      s+='<rect x="'+x+'" y="'+y+'" width="58" height="142" fill="url(#gSteelV)" stroke="'+(target?'#3d6b75':'#3a4756')+'" stroke-width="'+(target?2:1)+'"/>';
+      for(let v=0;v<5;v++) s+='<rect x="'+(x+12)+'" y="'+(y+14+v*6)+'" width="34" height="2.5" rx="1" fill="#0d141b"/>';
+      s+='<rect x="'+(x+14)+'" y="'+(y+54)+'" width="30" height="12" rx="2" fill="#0d141b"/><text x="'+(x+29)+'" y="'+(y+63)+'" text-anchor="middle" class="tiny2" fill="'+(target?'#29f0ff':'#8fb3c9')+'">B-'+num+'</text>';
+      s+='<rect x="'+(x+46)+'" y="'+(y+70)+'" width="5" height="24" rx="2" fill="#7c8894"/>';
+      if(target){
+        s+='<rect x="'+(x+12)+'" y="'+(y+86)+'" width="24" height="32" rx="2" fill="#0a0f14" stroke="#3d4b59"/>';
+        for(let rr=0;rr<4;rr++) for(let cc=0;cc<3;cc++) s+='<rect x="'+(x+15+cc*7)+'" y="'+(y+89+rr*7)+'" width="5" height="5" fill="#2c3946"/>';
+        s+='<circle cx="'+(x+24)+'" cy="'+(y+126)+'" r="2.5" fill="#ff3b4e" class="blink"/>';
+      }
+    }
+  }
+  s+='</g>';
+  s+='</svg>';
+  return s;
+}
+
+/* =========================================================
+   ROOM 3 : EMERGENCY SERVER ROOM
+   ========================================================= */
+function room3(){
+  const f=S.f, pw=!!f.wires;
+  let s='<svg class="room" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">';
+  s+=base('EMERGENCY SERVER ROOM · B3','gWall3');
+  if(!pw) s+='<rect width="800" height="500" fill="#000" opacity=".35"/>';
+  // beacon
+  s+='<g><rect x="392" y="56" width="16" height="8" fill="#2a3542"/><circle cx="400" cy="70" r="7" fill="'+(pw?'#39ff8a':'#ff3b4e')+'" class="beacon"/>'+
+     '<circle cx="400" cy="70" r="60" fill="url(#gRedLight)" class="beacon" opacity="'+(pw?0:1)+'"/></g>';
+
+  // Racks
+  let ledI=0;
+  for(let r=0;r<4;r++){
+    const x=246+r*80;
+    s+='<rect x="'+x+'" y="84" width="72" height="270" fill="#0a0f14" stroke="#24313e" stroke-width="2"/>';
+    for(let u=0;u<14;u++){
+      const y=92+u*18;
+      s+='<rect x="'+(x+6)+'" y="'+y+'" width="60" height="14" fill="#141c25" stroke="#1d2833"/>';
+      const cols=pw?['#39ff8a','#29f0ff','#39ff8a','#ffb627']:['#ff3b4e','#3a1015','#3a1015','#3a1015'];
+      for(let k=0;k<3;k++){ ledI++; s+='<circle cx="'+(x+12+k*6)+'" cy="'+(y+7)+'" r="1.6" fill="'+cols[(u+k+r)%4]+'" class="led" style="animation-delay:'+((ledI*0.37)%1.6).toFixed(2)+'s"/>'; }
+      s+='<rect x="'+(x+34)+'" y="'+(y+5)+'" width="26" height="4" fill="#0a0f14"/>';
+    }
+  }
+  s+='<path d="M246 354 Q300 380 360 368 T520 372" stroke="#1d2833" stroke-width="5" fill="none"/><path d="M200 360 Q260 400 400 392" stroke="#2a1c10" stroke-width="4" fill="none"/>';
+
+  // Power panel
+  s+='<g class="hot" data-id="panel" data-name="전원 제어반">';
+  s+='<rect x="34" y="84" width="180" height="252" rx="4" fill="url(#gSteel)" stroke="#5a6774" stroke-width="2"/>';
+  s+='<rect x="46" y="96" width="156" height="228" rx="3" fill="#161e26"/>';
+  s+='<text x="124" y="114" text-anchor="middle" class="tiny" fill="#ffb627">POWER CONTROL</text>';
+  s+='<path d="M118 120 L110 134 L120 134 L114 148 L132 128 L122 128 L128 120Z" fill="#ffb627" opacity=".8"/>';
+  s+='<rect x="84" y="152" width="80" height="40" rx="2" fill="#06080b" stroke="#3d4b59" stroke-width="1.5"/>';
+  if(f.fuseIn){
+    s+='<rect x="90" y="158" width="68" height="28" rx="2" fill="#0f5a34" stroke="#39ff8a"/><rect x="116" y="164" width="16" height="16" fill="#111" stroke="#7a8a96"/><path d="M92 164 H110 M138 180 H156" stroke="#ffb627" stroke-width="1"/>';
+  } else {
+    s+='<text x="124" y="176" text-anchor="middle" class="tiny2" fill="#ff3b4e">FUSE SLOT · EMPTY</text>';
+  }
+  const tcol=['#ff3b4e','#39ff8a','#3f8cff','#ffb627'];
+  tcol.forEach((c,i)=>{
+    const x=70+i*36;
+    s+='<circle cx="'+x+'" cy="216" r="7" fill="#0a0f14" stroke="#7c8894" stroke-width="2"/>';
+    if(pw) s+='<path d="M'+x+' 216 L'+x+' 205 Q'+x+' 200 '+(x+(124-x)*0.3)+' 196" stroke="'+c+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    else s+='<path d="M'+x+' 312 Q'+(x+(i%2?10:-10))+' 270 '+(x+(i%2?-6:6))+' 236" stroke="'+c+'" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="'+(x+(i%2?-6:6))+'" cy="234" r="2.5" fill="#c9a24a"/>';
+  });
+  s+='<rect x="56" y="262" width="136" height="16" rx="2" fill="#06080b"/><text x="124" y="273" text-anchor="middle" class="tiny2" fill="'+(pw?'#39ff8a':'#ff3b4e')+'">'+(pw?'MAIN BUS · ONLINE':'MAIN BUS · OFFLINE')+'</text>';
+  s+='<circle cx="124" cy="300" r="8" fill="'+(pw?'#39ff8a':'#ff3b4e')+'" filter="url(#glow)" class="'+(pw?'':'blink')+'"/>';
+  s+='</g>';
+
+  // Terminal
+  s+='<g class="hot" data-id="terminal" data-name="메인 서버 터미널">';
+  s+='<rect x="392" y="292" width="16" height="12" fill="#18212a"/>';
+  s+='<rect x="316" y="178" width="168" height="116" rx="4" fill="url(#gScreen)" stroke="#2b3b4b" stroke-width="4"/>';
+  if(pw){
+    s+='<text x="326" y="198" font-family="Consolas" font-size="9" fill="#39ff8a">root@gate404:~$ _</text>';
+    const lines=f.decrypted?['override.enc ... OK','KEY ACCEPTED','> DECRYPTED','EBOX UNLOCKED']:['> awaiting command','> ls | cat | decrypt','> override.enc [LOCK]'];
+    lines.forEach((l,i)=>{ s+='<text x="326" y="'+(214+i*13)+'" font-family="Consolas" font-size="9" fill="'+(f.decrypted?'#29f0ff':'#3fbf6a')+'">'+l+'</text>'; });
+    s+='<rect x="430" y="270" width="6" height="10" fill="#39ff8a" class="blink"/>';
+  } else {
+    s+='<text x="400" y="240" text-anchor="middle" font-family="Consolas" font-size="12" fill="#3a4a5a">NO SIGNAL</text>';
+  }
+  s+='<rect x="266" y="302" width="268" height="14" fill="#223040"/><rect x="266" y="302" width="268" height="2" fill="#3a4c60"/>';
+  s+='<rect x="278" y="316" width="244" height="54" fill="#111a23"/>';
+  s+='<rect x="350" y="291" width="100" height="11" rx="2" fill="#2a3746"/>';
+  s+='</g>';
+
+  // Emergency box
+  s+='<g class="hot" data-id="ebox" data-name="비상 보관함">';
+  s+='<rect x="604" y="94" width="156" height="220" rx="5" fill="url(#gRed)" stroke="#ff3b4e" stroke-width="2"/>';
+  s+='<text x="682" y="118" text-anchor="middle" font-family="Consolas" font-size="12" font-weight="700" fill="#ffd6da">EMERGENCY</text>';
+  if(f.decrypted){
+    s+='<rect x="618" y="128" width="128" height="150" fill="#12050a"/>';
+    if(!f.cardTaken) s+='<g filter="url(#glowBig)"><rect x="652" y="190" width="60" height="38" rx="4" fill="url(#gGold)" stroke="#fff3c4"/><rect x="660" y="198" width="14" height="11" rx="1" fill="#e9c35a" stroke="#7a5a17"/><rect x="652" y="218" width="60" height="4" fill="#2a1d05"/></g>';
+    s+='<path d="M746 128 L782 116 L782 290 L746 278Z" fill="rgba(160,220,255,.12)" stroke="#c9d6e3" stroke-opacity=".4"/>';
+    s+='<circle cx="682" cy="296" r="4" fill="#39ff8a"/>';
+  } else {
+    s+='<rect x="618" y="128" width="128" height="150" fill="#2a070c"/>';
+    s+='<rect x="618" y="128" width="128" height="150" fill="rgba(160,220,255,.08)" stroke="#c9d6e3" stroke-opacity=".35"/>';
+    s+='<path d="M630 140 L660 136 M630 150 L700 140" stroke="#fff" stroke-opacity=".15" stroke-width="2"/>';
+    s+='<rect x="668" y="190" width="28" height="22" rx="3" fill="#0a0f14" stroke="#ff3b4e"/><path d="M674 190 V182 Q682 172 690 182 V190" fill="none" stroke="#ff3b4e" stroke-width="2"/>';
+    s+='<circle cx="682" cy="296" r="4" fill="#ff3b4e" class="blink"/>';
+  }
+  s+='<text x="682" y="306" text-anchor="middle" class="tiny2" fill="#ffd6da">'+(f.decrypted?'UNLOCKED':'SERVER AUTH REQUIRED')+'</text>';
+  s+='</g>';
+
+  s+='</svg>';
+  return s;
+}
+
+const ROOMS=[room1,room2,room3];
+function renderRoom(){ roomHost.innerHTML=ROOMS[S.room](); renderHUD(); }
+
+/* =========================================================
+   MODAL
+   ========================================================= */
+function openModal(title, html, opts){
+  opts=opts||{};
+  modalTitle.textContent=title;
+  modalBody.innerHTML=html;
+  modalBox.className='modal'+(opts.wide?' wide':'')+(opts.small?' small':'');
+  modal.classList.add('show');
+  modalKey=null; modalOnClose=opts.onClose||null;
+  modalBox.scrollTop=0;
+}
+function closeModal(){
+  if(!modal.classList.contains('show')) return;
+  modal.classList.remove('show');
+  modalBody.innerHTML='';
+  modalKey=null;
+  const cb=modalOnClose; modalOnClose=null;
+  if(cb) cb();
+}
+$('#modalClose').addEventListener('click',()=>{ Snd.click(); closeModal(); });
+modal.addEventListener('click',e=>{ if(e.target===modal){ Snd.click(); closeModal(); } });
+
+function openKeypad(o){
+  let val='';
+  const keys=['1','2','3','4','5','6','7','8','9','CLR','0','ENT'];
+  openModal(o.title,
+    '<div class="kp">'+(o.desc?'<div class="kp-desc">'+o.desc+'</div>':'')+
+    '<div class="kp-display" id="kpDisp"></div><div class="kp-grid">'+
+    keys.map(k=>'<button class="kp-btn'+(k.length>1?' fn':'')+'" data-k="'+k+'">'+k+'</button>').join('')+
+    '</div></div>', {small:true, onClose:o.onClose});
+  const disp=$('#kpDisp');
+  const upd=()=>{ let s=''; for(let i=0;i<o.len;i++) s+=(i<val.length?val[i]:'_'); disp.textContent=s.split('').join(' '); };
+  let locked=false;
+  const press=k=>{
+    if(locked) return;
+    if(k==='CLR'){ val=''; Snd.click(); }
+    else if(k==='DEL'){ val=val.slice(0,-1); Snd.click(); }
+    else if(k==='ENT'){
+      if(val.length<o.len){ Snd.deny(); shakeEl(disp); return; }
+      const ok=o.onSubmit(val);
+      if(ok){ locked=true; return; }
+      val=''; disp.classList.add('bad'); shakeEl(disp);
+      setTimeout(()=>{ if(disp) disp.classList.remove('bad'); },700);
+    } else if(val.length<o.len){ val+=k; Snd.key(); }
+    upd();
+  };
+  modalBody.querySelectorAll('.kp-btn').forEach(b=>b.addEventListener('click',()=>press(b.dataset.k)));
+  modalKey=e=>{
+    if(/^[0-9]$/.test(e.key)) press(e.key);
+    else if(e.key==='Enter') press('ENT');
+    else if(e.key==='Backspace') press('DEL');
+  };
+  upd();
+}
+
+/* =========================================================
+   OBJECT INTERACTIONS
+   ========================================================= */
+const H = {};
+
+H.clock=()=>{
+  if(S.sel) return useFail();
+  log('벽시계가 <b class="rd">03:58</b>에 멈춰 있다. 정전이 일어난 바로 그 순간이다.','sys'); Snd.click();
+};
+
+H.monitor=()=>{
+  if(S.sel) return useFail();
+  Snd.beep();
+  const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c,i)=>'<div>'+c+'<small>'+(i+1)+'</small></div>').join('');
+  openModal('MONITOR · SECURITY EVENT LOG',
+   '<pre class="screen">'+
+   '<span class="amb">GATE 404 · SECURITY EVENT LOG</span>        2026-12-30 (WED)\n'+
+   '──────────────────────────────────────────\n'+
+   '[01:47] SYS     정기 점검 완료 — 이상 없음\n'+
+   '[02:14] <span class="amb">경보 L2</span> 수하물 검색대 X-Ray 레인4 오작동\n'+
+   '[02:58] <span class="amb">경보 L1</span> 라커룸 B구역 사물함 무단 개방\n'+
+   '[03:21] 출입    신원 불명 승객 통과 (탑승권 위조 의심)\n'+
+   '[03:37] SYS     라커 B-404 비밀번호 재설정 (작성자 불명)\n'+
+   '[03:52] <span class="rd">경보 L3</span> 비상 서버실 온도 급상승\n'+
+   '[03:58] <span class="rd">!!!</span>     주 전원 차단 → 관제실 봉쇄 프로토콜 가동\n'+
+   '[04:03] SYS     비상 전원 복구 프로토콜 v3\n'+
+   '                ① 전압이 <b>낮은</b> 전선부터 순서대로 연결\n'+
+   '                ② 전압이 같다면 <b>파장이 긴 색</b>을 먼저 연결\n'+
+   '──────────────────────────────────────────\n'+
+   '<span class="rd">ENCRYPTED MEMO</span>  [CAESAR · SHIFT = 벽면 노선도의 노선 수]\n'+
+   '<span class="amb">&gt;&gt; '+MEMO_CIPHER+'</span>\n'+
+   '<span class="dm">※ 암호문의 각 알파벳은 원문에서 SHIFT 만큼 뒤로 밀려 있다.</span>'+
+   '</pre><div class="alpha">'+alpha+'</div>', {wide:true});
+};
+
+H.map=()=>{
+  if(S.sel) return useFail();
+  Snd.click();
+  const pos=[[430,70],[470,130],[440,210],[330,260]];
+  let svg='<svg viewBox="0 0 520 300" style="width:100%;display:block;background:#06111a;border:1px solid #1d3242;border-radius:6px">'+
+    '<rect width="520" height="300" fill="url(#grid)"/>'+
+    '<path d="M40 210 Q80 120 160 140 T260 100" stroke="#14303f" stroke-width="18" fill="none" opacity=".5"/>'+
+    '<circle cx="110" cy="170" r="9" fill="#29f0ff" filter="url(#glow)"/>'+
+    '<text x="110" y="198" text-anchor="middle" font-family="Consolas" font-size="14" font-weight="700" fill="#29f0ff">ICN</text>';
+  ROUTES.forEach((r,i)=>{
+    const [x,y]=pos[i], col=i<2?'#29f0ff':'#ffb627';
+    svg+='<path d="M110 170 Q'+((110+x)/2)+' '+(Math.min(170,y)-40)+' '+x+' '+y+'" stroke="'+col+'" stroke-width="2" fill="none" stroke-dasharray="6 4"/>'+
+      '<circle cx="'+x+'" cy="'+y+'" r="5" fill="#fff"/>'+
+      '<text x="'+(x+10)+'" y="'+(y-6)+'" font-family="Consolas" font-size="13" font-weight="700" fill="#e6f3ff">'+r.dest+'</text>'+
+      '<text x="'+(x+10)+'" y="'+(y+10)+'" font-family="Consolas" font-size="10" fill="'+col+'">'+r.flt+' · GATE '+r.gate+'</text>';
+  });
+  svg+='<text x="14" y="22" font-family="Consolas" font-size="11" fill="#ffb627">INCHEON INTL · TERMINAL 2 · NIGHT ROUTES</text></svg>';
+  openModal('WALL FRAME · ROUTE MAP',
+    svg+
+    '<table class="rt"><tr><th>FLIGHT</th><th>ROUTE</th><th>CITY</th><th>OFFICIAL GATE</th></tr>'+
+    ROUTES.map(r=>'<tr><td>'+r.flt+'</td><td>ICN → '+r.dest+'</td><td>'+r.city+'</td><td><b>'+r.gate+'</b></td></tr>').join('')+
+    '</table><div class="rule"><b>▣ 숫자 배열 규칙 · SEQ-4 (보안 금고 규격)</b><br>'+
+    '[ 게이트 번호 2자리 ] + [ 꼬리 번호 2자리 ] = 4자리<br>'+
+    '꼬리 번호 = 편명의 마지막 두 숫자. <span class="dm">단, 처리 방식은 관제 메모에 암호화되어 있음.</span><br>'+
+    '<span class="dm">※ 공식 게이트는 본 노선도만이 유효하다. 탑승권 표기와 다를 경우 노선도를 따른다.</span></div>',
+    {wide:true});
+};
+
+H.safe=()=>{
+  const f=S.f;
+  if(f.safeOpen){
+    if(S.sel) return useFail();
+    if(!f.uvTaken){ f.uvTaken=true; addItem('uv'); renderRoom(); }
+    else { log('금고 안은 비어 있다.','sys'); Snd.click(); }
+    return;
+  }
+  if(S.sel) return useFail();
+  openKeypad({
+    title:'VAULT-4D · SECURE SAFE', len:4,
+    desc:'보안 금고 · 4자리 코드<br><span class="dm">표면 각인: "SEQ-4 규격 / 위조범의 실제 게이트"</span>',
+    onSubmit:code=>{
+      if(code===SAFE_CODE){
+        f.safeOpen=true; Snd.unlock(); flash(true);
+        log('✔ 보안 금고 해제! 내부에 무언가 들어 있다.','ok');
+        $('#kpDisp').classList.add('good'); $('#kpDisp').textContent='OPEN';
+        setTimeout(()=>{ closeModal(); renderRoom(); },700);
+        return true;
+      }
+      penalty('금고 코드 불일치'); return false;
+    }
+  });
+};
+
+H.door=()=>{
+  const f=S.f;
+  if(S.sel==='card'){
+    f.cardIn=true; removeItem('card'); Snd.unlock();
+    log('✔ 마스터 카드키 인증 완료. 키패드가 활성화되었다. <b>6자리 오버라이드 코드</b>를 입력하라.','ok');
+    renderRoom(); return;
+  }
+  if(S.sel) return useFail();
+  if(!f.cardIn){
+    Snd.deny();
+    log('출구 철문: 카드 리더기가 붉게 점멸한다. <b>[MASTER CARD REQUIRED]</b> — 키패드는 잠겨 있다.','warn');
+    return;
+  }
+  openKeypad({
+    title:'EXIT · FINAL OVERRIDE', len:6,
+    desc:'MASTER CARD ✔ AUTHORIZED<br>최종 오버라이드 코드 6자리를 입력하라.',
+    onSubmit:code=>{
+      if(code===OVERRIDE){
+        $('#kpDisp').classList.add('good'); $('#kpDisp').textContent='OVERRIDE ACCEPTED';
+        Snd.unlock(); setTimeout(()=>{ closeModal(); doEscape(); },900);
+        return true;
+      }
+      penalty('오버라이드 코드 거부'); return false;
+    }
+  });
+};
+
+/* ---- Room 2 ---- */
+function xrayBag(i){
+  const O='#ff9d3b', B='#3fb6ff', W='#f2fbff';
+  const tag=(x,y,t,d)=>'<g class="xtag" filter="url(#glow)">'+sym(t,x,y,9,W,2.2)+
+    '<rect x="'+(x+14)+'" y="'+(y-12)+'" width="20" height="24" rx="2" fill="#000" stroke="'+W+'" stroke-opacity=".6"/>'+
+    '<text x="'+(x+24)+'" y="'+(y+7)+'" text-anchor="middle" class="seg" fill="'+W+'">'+d+'</text></g>';
+  let s='<svg viewBox="0 0 420 240"><rect width="420" height="240" fill="#020812"/>';
+  s+='<g class="xbody"><rect x="20" y="22" width="380" height="198" rx="26" fill="rgba(63,182,255,.06)" stroke="'+B+'" stroke-width="2"/>'+
+     '<path d="M170 22 Q170 6 210 6 Q250 6 250 22" fill="none" stroke="'+B+'" stroke-width="3"/>'+
+     '<path d="M40 190 Q90 160 140 196 T250 200 T380 186" fill="none" stroke="'+O+'" stroke-opacity=".22" stroke-width="20"/>';
+  if(i===0){
+    s+='<rect x="48" y="48" width="200" height="120" rx="6" fill="rgba(63,182,255,.2)" stroke="'+B+'" stroke-width="1.5"/>';
+    for(let r=0;r<5;r++) s+='<line x1="60" y1="'+(70+r*16)+'" x2="236" y2="'+(70+r*16)+'" stroke="'+B+'" stroke-opacity=".35"/>';
+    s+='<rect x="290" y="56" width="56" height="140" rx="22" fill="rgba(255,157,59,.28)" stroke="'+O+'" stroke-width="1.5"/><rect x="304" y="38" width="28" height="22" rx="4" fill="rgba(255,157,59,.4)" stroke="'+O+'"/>';
+    s+='</g>'+tag(72,148,'tri','7')+tag(300,128,'circ','3');
+  } else if(i===1){
+    s+='<rect x="60" y="74" width="120" height="84" rx="10" fill="rgba(63,182,255,.25)" stroke="'+B+'" stroke-width="1.5"/><circle cx="120" cy="116" r="28" fill="rgba(2,8,18,.6)" stroke="'+B+'" stroke-width="2"/><circle cx="120" cy="116" r="14" fill="none" stroke="'+B+'"/>';
+    s+='<circle cx="290" cy="90" r="22" fill="none" stroke="'+B+'" stroke-width="3"/>';
+    [[296,110,40],[312,104,20],[270,112,-20]].forEach(k=>{ s+='<rect x="'+k[0]+'" y="'+k[1]+'" width="10" height="46" rx="3" fill="rgba(63,182,255,.4)" stroke="'+B+'" transform="rotate('+k[2]+' '+(k[0]+5)+' '+k[1]+')"/>'; });
+    s+='<path d="M200 180 C240 120 330 220 370 150" fill="none" stroke="'+O+'" stroke-width="3"/>';
+    s+='</g>'+tag(70,170,'sq','9')+tag(320,170,'x','1');
+  } else {
+    s+='<rect x="60" y="62" width="150" height="70" rx="8" fill="rgba(63,182,255,.25)" stroke="'+B+'" stroke-width="1.5"/>';
+    for(let c=0;c<4;c++) s+='<rect x="'+(72+c*34)+'" y="74" width="28" height="46" rx="3" fill="none" stroke="'+B+'" stroke-opacity=".5"/>';
+    s+='<circle cx="300" cy="120" r="34" fill="rgba(63,182,255,.18)" stroke="'+B+'" stroke-width="2"/><rect x="290" y="44" width="20" height="44" fill="rgba(255,157,59,.3)" stroke="'+O+'"/><rect x="290" y="152" width="20" height="44" fill="rgba(255,157,59,.3)" stroke="'+O+'"/>';
+    s+='<path d="M60 170 Q90 150 150 168 L190 196 L60 196Z" fill="rgba(255,157,59,.22)" stroke="'+O+'"/>';
+    s+='</g>'+tag(80,152,'dia','5')+tag(338,120,'star','2');
+  }
+  s+='<text x="30" y="234" font-family="Consolas" font-size="10" fill="#3fb6ff">LANE4 · BAG 0'+(i+1)+' · '+S.xfilter.toUpperCase()+'</text></svg>';
+  return s;
+}
+function renderXray(){
+  modalBody.innerHTML=
+    '<p class="mdesc">레인4에 방치된 가방 3개의 투시 영상. 필터를 바꿔 내용물을 분석하라.</p>'+
+    '<div class="tabs">'+[0,1,2].map(i=>'<button class="btn'+(S.xbag===i?' act':'')+'" data-bag="'+i+'">BAG 0'+(i+1)+'</button>').join('')+
+    '<span style="flex:1"></span>'+
+    ['standard','organic','metal'].map(fl=>'<button class="btn amber'+(S.xfilter===fl?' act':'')+'" data-fl="'+fl+'">'+fl.toUpperCase()+'</button>').join('')+'</div>'+
+    '<div class="xr '+S.xfilter+'">'+xrayBag(S.xbag)+'</div>'+
+    '<p class="mdesc" style="margin-top:8px">'+(S.xfilter==='metal'?'<span class="cy">METAL 필터: 금속 표면의 미세 각인(기호 + 디지털 숫자)이 드러났다.</span>':'<span class="dm">표준 영상. 금속 부품 표면에 무언가 희미하게 각인되어 있는 것 같다…</span>')+'</p>';
+  modalBody.querySelectorAll('[data-bag]').forEach(b=>b.onclick=()=>{ S.xbag=+b.dataset.bag; Snd.click(); renderXray(); });
+  modalBody.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{
+    S.xfilter=b.dataset.fl; Snd.beep();
+    if(S.xfilter==='metal' && !S.f.xray){ S.f.xray=true; log('X-Ray METAL 필터: 소지품 표면에 <b>기호와 숫자</b> 각인이 보인다. 가방 3개를 모두 확인하라.','info'); }
+    renderXray();
+  });
+}
+H.xray=()=>{
+  if(S.sel) return useFail();
+  Snd.beep();
+  openModal('X-RAY SCANNER · LANE 4','',{wide:true});
+  renderXray();
+};
+
+function renderDocs(){
+  const f=S.f;
+  let h='<p class="mdesc">벤치에 버려진 탑승권과 여권 3세트. 보안 로그상 이 중 <b class="rd">한 세트는 위조</b>다. '+
+        '이름·편명·게이트·좌석·유효기간·판독부(MRZ)를 다른 단서와 교차 검증해 위조 세트를 지목하라.</p><div class="docs">';
+  DOCS.forEach(d=>{
+    const b=d.bp, p=d.pp;
+    h+='<div class="doc">'+
+      '<div class="bp"><div class="bp-head">BOARDING PASS <span>'+d.k+'</span></div><div class="bp-grid">'+
+      '<div style="grid-column:1/3"><label>PASSENGER</label><b>'+b.name+'</b></div>'+
+      '<div><label>FLIGHT</label><b>'+b.flt+'</b></div><div><label>DATE</label><b>'+b.date+'</b></div>'+
+      '<div style="grid-column:1/3"><label>ROUTE</label><b>'+b.route+'</b></div>'+
+      '<div><label>GATE</label><b>'+b.gate+'</b></div><div><label>SEAT</label><b>'+b.seat+'</b></div>'+
+      '<div style="grid-column:1/3"><label>BOARDING</label><b>'+b.board+'</b></div>'+
+      '</div><div class="barcode"></div></div>'+
+      '<div class="pp"><div class="pp-head">REPUBLIC OF KOREA · PASSPORT</div><div class="pp-grid"><div class="pp-photo"></div><div>'+
+      '<label>NO.</label>'+p.no+'<label>NAME</label>'+p.name+'<label>DATE OF BIRTH · SEX</label>'+p.dob+' · '+p.sex+'<label>DATE OF EXPIRY</label>'+p.exp+
+      '</div></div><div class="mrz">'+p.mrz1+'<br>'+p.mrz2+'</div></div>'+
+      (f.forged?'':'<button class="btn danger" data-pick="'+d.k+'">세트 '+d.k+' 위조로 지목</button>')+
+      (f.forged && d.k===FORGED?'<div class="stamp">FORGED</div>':'')+
+      '</div>';
+  });
+  h+='</div>';
+  if(f.forged){
+    h+='<div class="note"><b>▣ 위조 세트 C — 탑승권 뒷면 볼펜 메모</b><br>'+
+       '"탑승권 게이트(31)는 위장용이다. 진짜 게이트는 관제실 노선도에 있다.<br>'+
+       '금고는 SEQ-4 규격 — 내 <b>진짜 게이트</b> 뒤에 내 편명의 <b>꼬리</b>를 붙여라. 꼬리를 어떻게 다루는지는 메모에 숨겨 두었다."</div>';
+  }
+  modalBody.innerHTML=h;
+  modalBody.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.pick;
+    if(k===FORGED){
+      f.forged=true; Snd.unlock(); flash(true);
+      log('✔ 위조 여권 판별 성공 (세트 C): 만료된 여권, MRZ 이름 불일치(JIHUN), 노선도와 다른 게이트. 탑승권 뒷면에서 메모 발견!','ok');
+      renderDocs(); renderRoom();
+    } else {
+      penalty('잘못된 지목 — 세트 '+k+'는 모든 정보가 일치하는 정상 서류');
+    }
+  });
+}
+H.docs=()=>{
+  if(S.sel) return useFail();
+  Snd.click();
+  openModal('ABANDONED DOCUMENTS · 3 SETS','',{wide:true});
+  renderDocs();
+};
+
+function uvModal(){
+  let svg='<svg viewBox="0 0 420 220"><rect width="420" height="220" fill="#05020a"/><rect width="420" height="220" fill="url(#gUV)"/>'+
+    '<text x="210" y="46" text-anchor="middle" font-family="Consolas" font-size="20" font-weight="700" fill="#e2b8ff" filter="url(#glow)">ORDER ▸</text>';
+  ['sq','tri','x','circ'].forEach((t,i)=>{ const x=80+i*88; svg+='<g filter="url(#glow)">'+sym(t,x,110,24,'#e9c8ff',4)+'</g>'; if(i<3) svg+='<path d="M'+(x+34)+' 110 L'+(x+54)+' 110 M'+(x+47)+' 103 L'+(x+54)+' 110 L'+(x+47)+' 117" stroke="#b07ae6" stroke-width="3" fill="none"/>'; });
+  svg+='<text x="210" y="176" text-anchor="middle" font-family="Consolas" font-size="18" font-weight="700" fill="#e2b8ff" filter="url(#glow)">LOCKER B-404</text>'+
+    '<text x="210" y="204" text-anchor="middle" font-family="Consolas" font-size="12" fill="#b07ae6">see what the machine sees</text></svg>';
+  openModal('UV REVEAL · FLUORESCENT INK','<div class="uvbox">'+svg+'</div><p class="mdesc" style="margin-top:10px">형광 잉크로 그려진 4개의 기호와 순서. 기계가 "보는" 것 — 어딘가에서 같은 기호를 본 적이 있는가?</p>',{wide:true});
+}
+H.uvwall=()=>{
+  const f=S.f;
+  if(S.sel==='uv'){
+    S.sel=null; renderInv();
+    if(!f.uv){ f.uv=true; Snd.uv(); log('UV 손전등을 비추자 벽면에 <b class="vi">형광 잉크</b>로 그려진 기호들이 떠오른다!','ok'); renderRoom(); setTimeout(uvModal,500); }
+    else { Snd.uv(); uvModal(); }
+    return;
+  }
+  if(S.sel) return useFail();
+  if(f.uv){ Snd.click(); uvModal(); return; }
+  Snd.click();
+  log('칠흑같이 어두운 벽면. 손으로 쓸어 보니 미세한 잉크 자국의 감촉이 느껴진다… 육안으로는 보이지 않는다.','sys');
+};
+
+H.locker=()=>{
+  const f=S.f;
+  if(f.lockerOpen){
+    if(S.sel) return useFail();
+    if(!f.fuseTaken){ f.fuseTaken=true; addItem('fuse'); renderRoom(); }
+    else { log('사물함 B-404는 비어 있다.','sys'); Snd.click(); }
+    return;
+  }
+  if(S.sel) return useFail();
+  openKeypad({
+    title:'LOCKER B-404', len:4,
+    desc:'라커 B-404 · 4자리 전자 잠금<br><span class="dm">손잡이 아래 낙서: "기계가 본 숫자를, 벽이 말하는 순서대로"</span>',
+    onSubmit:code=>{
+      if(code===LOCKER_CODE){
+        f.lockerOpen=true; Snd.unlock(); flash(true);
+        $('#kpDisp').classList.add('good'); $('#kpDisp').textContent='OPEN';
+        log('✔ 사물함 B-404 해제! 안쪽 선반에 녹색 기판이 보인다.','ok');
+        setTimeout(()=>{ closeModal(); renderRoom(); },700);
+        return true;
+      }
+      penalty('사물함 코드 불일치'); return false;
+    }
+  });
+};
+
+/* ---- Room 3 ---- */
+function openWires(){
+  let seq=[];
+  const order=shuffle(Object.keys(WIRES));
+  openModal('POWER CONTROL · BUS WIRING','',{wide:false});
+  const render=()=>{
+    modalBody.innerHTML=
+      '<p class="mdesc">퓨즈 장착 완료. 전선 4개를 정해진 순서대로 메인 버스에 연결하라.<br><span class="amb">※ 결선 순서는 관제실에 기록된 「비상 전원 복구 프로토콜」을 따를 것. 오결선 시 단락.</span></p>'+
+      '<div class="wires">'+order.map(k=>{ const w=WIRES[k], used=seq.includes(k);
+        return '<button class="wire'+(used?' used':'')+'" data-w="'+k+'" style="--wc:'+w.c+'"><span class="wire-line"></span><span class="wire-lab">'+w.name+'<em>'+w.v+'</em></span></button>'; }).join('')+'</div>'+
+      '<div class="slots">'+[0,1,2,3].map(i=>seq[i]?'<div class="wslot f" style="--wc:'+WIRES[seq[i]].c+'">'+WIRES[seq[i]].name+'</div>':'<div class="wslot">'+(i+1)+'</div>').join('<span class="arr">→</span>')+'</div>'+
+      '<div class="row center"><button class="btn" id="wReset">RESET</button></div>';
+    modalBody.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{
+      const k=b.dataset.w; if(seq.includes(k)) return;
+      seq.push(k); Snd.key();
+      if(seq.length===4){
+        if(seq.join()===WIRE_ORDER.join()){
+          S.f.wires=true; Snd.power(); setTimeout(()=>Snd.unlock(),500); flash(true);
+          log('✔ 비상 전원 복구! 서버실 전력이 안정화되고 메인 터미널이 부팅된다.','ok');
+          render();
+          setTimeout(()=>{ closeModal(); renderRoom(); },900);
+          return;
+        }
+        penalty('전원 회로 단락 — 잘못된 결선 순서');
+        seq=[];
+      }
+      render();
+    });
+    const rb=$('#wReset'); if(rb) rb.onclick=()=>{ seq=[]; Snd.click(); render(); };
+  };
+  render();
+}
+H.panel=()=>{
+  const f=S.f;
+  if(S.sel==='fuse'){
+    f.fuseIn=true; removeItem('fuse'); Snd.unlock();
+    log('✔ 회로 기판(퓨즈)을 슬롯에 장착했다. 이제 전선을 결선해야 한다.','ok');
+    renderRoom(); return;
+  }
+  if(S.sel) return useFail();
+  if(!f.fuseIn){ Snd.deny(); log('전원 제어반: 퓨즈 슬롯이 비어 있다. <b>[FUSE SLOT · EMPTY]</b> 규격에 맞는 회로 기판이 필요하다.','warn'); return; }
+  if(f.wires){ Snd.click(); log('전원 제어반: MAIN BUS ONLINE. 전력 공급 정상.','sys'); return; }
+  openWires();
+};
+
+function renderTerm(){
+  const t=$('#termOut'); if(!t) return;
+  t.innerHTML=S.term.join('\n')+'\n<span class="p">root@gate404:~$</span> <span class="blink">█</span>';
+  t.scrollTop=t.scrollHeight;
+}
+function termPush(lines){ lines.forEach(l=>S.term.push(l)); renderTerm(); }
+function openTerminal(){
+  openModal('MAIN SERVER · root@gate404','<div class="term" id="termOut"></div><div class="cmds">'+
+    ['ls','cat logs','cat readme','decrypt','clear'].map(c=>'<button class="btn" data-cmd="'+c+'">$ '+c+'</button>').join('')+'</div>',{wide:true});
+  modalBody.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>runCmd(b.dataset.cmd));
+  renderTerm();
+}
+function runCmd(c){
+  Snd.type(); setTimeout(()=>Snd.type(),60); setTimeout(()=>Snd.type(),120);
+  S.term.push('<span class="p">root@gate404:~$</span> '+c);
+  if(c==='ls'){
+    termPush(['<span class="c">logs.txt</span>    <span class="c">readme.md</span>    <span class="r">override.enc</span>   <span class="dm">core.dump</span>']);
+  } else if(c==='cat logs'){
+    termPush([
+      '[SYS]  봉쇄 프로토콜 LV.5 활성화 (03:58)',
+      '[SYS]  최종 오버라이드 코드 → override.enc 암호화 저장',
+      '[SYS]  복호화 키 = <span class="a">정전 직전, 마지막으로 발생한 \'경보\'의 시각 (HHMM, 4자리)</span>',
+      '[SYS]  경보 이력 원본은 보안 통제실 관제 모니터에 보관',
+      '<span class="r">[WARN] 저장 장치 손상 — override.enc 일부 섹터 복구 불가. 백업 코드 참조 필요</span>'
+    ]);
+  } else if(c==='cat readme'){
+    termPush([
+      '# GATE 404 EXIT PROCEDURE',
+      '1. 비상 보관함의 마스터 카드키를 출구 리더기에 인증',
+      '2. 출구 키패드에 6자리 오버라이드 코드 입력',
+      '<span class="dm"># 마스터 카드키 보관함은 override.enc 복호화 성공 시 자동 개방</span>'
+    ]);
+  } else if(c==='clear'){
+    S.term=[]; renderTerm();
+  } else if(c==='decrypt'){
+    if(S.f.decrypted){ termPush(decryptResult()); return; }
+    termPush(['decrypt: override.enc — <span class="a">KEY REQUIRED</span>']);
+    setTimeout(()=>{
+      openKeypad({
+        title:'DECRYPT · override.enc', len:4,
+        desc:'복호화 키 입력 (HHMM)<br><span class="dm">cat logs 참조</span>',
+        onClose:()=>{ setTimeout(()=>{ if(!modal.classList.contains('show') && !S.over && !S.f.decryptOpening) openTerminal(); },0); },
+        onSubmit:code=>{
+          if(code===TERM_KEY){
+            S.f.decrypted=true; S.f.decryptOpening=true;
+            $('#kpDisp').classList.add('good'); $('#kpDisp').textContent='KEY OK';
+            setTimeout(()=>{ closeModal(); S.f.decryptOpening=false; openTerminal(); runDecryptAnim(); },500);
+            return true;
+          }
+          S.term.push('<span class="r">decrypt: KEY '+code+' — ACCESS DENIED</span>');
+          penalty('복호화 키 불일치'); return false;
+        }
+      });
+    },250);
+  }
+}
+function decryptResult(){
+  return [
+    '<span class="c">────────── DECRYPTED : override.enc ──────────</span>',
+    '<span class="c">FINAL OVERRIDE CODE :</span>  <span class="a">7  4  ▒  ▒  0  4</span>',
+    '<span class="r">DAMAGED SECTOR      :</span>  DIGIT 3 ~ 4',
+    '<span class="c">BACKUP RECOVERY     :</span>  수하물 라커 비밀번호의 <span class="a">가운데 두 자리</span>',
+    '<span class="c">──────────────────────────────────────────────</span>'
+  ];
+}
+function runDecryptAnim(){
+  const steps=['KEY 0352 ACCEPTED','[■■□□□□□□□□] 20%  block 01/05','[■■■■□□□□□□] 40%  block 02/05','[■■■■■■□□□□] 60%  block 03/05 <span class="r">CRC ERROR</span>','[■■■■■■■■□□] 80%  block 04/05','[■■■■■■■■■■] 100% block 05/05'];
+  let i=0;
+  const next=()=>{
+    if(S.over) return;
+    if(i<steps.length){ S.term.push(steps[i++]); Snd.type(); renderTerm(); setTimeout(next,280); return; }
+    decryptResult().forEach(l=>S.term.push(l));
+    S.term.push('<span class="a">&gt;&gt; 인증 성공: 비상 보관함 전자 잠금 해제</span>');
+    renderTerm(); Snd.unlock(); flash(true);
+    log('✔ override.enc 복호화 성공! 오버라이드 코드 일부 손상 — 백업 단서 필요. 비상 보관함이 열렸다.','ok');
+    renderRoom();
+  };
+  next();
+}
+H.terminal=()=>{
+  if(S.sel) return useFail();
+  if(!S.f.wires){ Snd.deny(); log('메인 서버 터미널: 화면에 <b>NO SIGNAL</b>. 서버실 전원이 차단된 상태다.','warn'); return; }
+  Snd.beep();
+  if(!S.term.length) S.term=['GATE404 SECURE OS v4.0.4 — emergency power mode','<span class="dm">type a command below.</span>'];
+  openTerminal();
+};
+
+H.ebox=()=>{
+  const f=S.f;
+  if(S.sel) return useFail();
+  if(!f.decrypted){ Snd.deny(); log('비상 보관함: 강화유리 너머로 무언가 보인다. <b>[SERVER AUTH REQUIRED]</b> 서버 인증이 필요하다.','warn'); return; }
+  if(!f.cardTaken){ f.cardTaken=true; addItem('card'); renderRoom(); }
+  else { Snd.click(); log('비상 보관함은 비어 있다.','sys'); }
+};
+
+/* =========================================================
+   HINT SYSTEM
+   ========================================================= */
+function currentHint(){
+  const f=S.f;
+  if(!f.forged) return '수하물 검색대의 서류 3세트를 확인하라. 여권 만료일을 오늘 날짜(로그: 2026-12-30)와, MRZ(하단 판독부) 이름을 인쇄된 이름과, 탑승권 게이트를 관제실 노선도의 공식 게이트와 비교하라.';
+  if(!f.safeOpen) return '관제 모니터의 메모는 시저 암호다. 노선도의 노선 수(4)만큼 알파벳을 앞으로 당겨라(E→A, W→S). 위조범 편명 KE081 → 노선도의 공식 게이트 + "꼬리"를 메모대로 처리.';
+  if(!f.uvTaken) return '열린 금고 안의 아이템을 챙겨라.';
+  if(!f.uv) return '인벤토리에서 UV 손전등을 선택한 뒤 수하물 검색대의 어두운 벽면을 클릭하라.';
+  if(!f.lockerOpen) return 'X-Ray 스캐너를 METAL 필터로 보면 각 소지품에 기호+숫자가 새겨져 있다(가방 3개). UV 벽의 기호 순서대로 그 숫자를 나열하면 라커 B-404의 비밀번호다.';
+  if(!f.fuseTaken) return '열린 라커 B-404에서 회로 기판을 챙겨라.';
+  if(!f.fuseIn) return '회로 기판(퓨즈)을 선택하고 비상 서버실의 전원 제어반을 클릭하라.';
+  if(!f.wires) return '관제 모니터 로그 [04:03] 프로토콜: 전압 낮은 순. 동일 전압(5.0V)이면 파장이 긴 색 먼저 — 녹색(약 530nm)이 청색(약 470nm)보다 길다.';
+  if(!f.decrypted) return '터미널 cat logs: 키는 정전(03:58) "직전"의 마지막 "경보" 시각. 관제 로그에서 "경보"라고 적힌 항목만 보라. HHMM 4자리.';
+  if(!f.cardTaken) return '열린 비상 보관함에서 마스터 카드키를 챙겨라.';
+  if(!f.cardIn) return '마스터 카드키를 선택하고 보안 통제실의 출구 철문을 클릭하라.';
+  return '오버라이드 = 74 + (라커 비밀번호의 가운데 두 자리) + 04. 라커 비밀번호를 떠올려라.';
+}
+$('#btnHint').addEventListener('click',()=>{
+  if(!S.running || S.over) return;
+  Snd.click();
+  openModal('HINT · -60 SEC','<p class="mdesc">힌트를 보면 남은 시간이 <b class="rd">60초</b> 차감되며 최종 등급에 영향을 줄 수 있다. 계속하시겠습니까?</p>'+
+    '<div class="row center"><button class="btn amber" id="hYes">힌트 보기 (-60초)</button><button class="btn" id="hNo">취소</button></div>',{small:true});
+  $('#hNo').onclick=()=>{ Snd.click(); closeModal(); };
+  $('#hYes').onclick=()=>{
+    S.hints++; S.timeLeft=Math.max(0,S.timeLeft-HINT_COST); Snd.beep(); renderHUD();
+    const h=currentHint();
+    log('💡 HINT: '+h,'item');
+    modalBody.innerHTML='<div class="note" style="margin-top:0">'+h+'</div><div class="row center"><button class="btn" id="hOk">확인</button></div>';
+    $('#hOk').onclick=()=>{ Snd.click(); closeModal(); };
+    if(S.timeLeft<=0) gameOver();
+  };
+});
+
+/* =========================================================
+   STAGE EVENTS
+   ========================================================= */
+roomHost.addEventListener('click',e=>{
+  if(!S.running || S.over) return;
+  const g=e.target.closest('[data-id]'); if(!g) return;
+  const fn=H[g.dataset.id]; if(fn) fn();
+});
+roomHost.addEventListener('mouseover',e=>{
+  const g=e.target.closest('[data-id]');
+  if(g){
+    objLabel.textContent=(S.sel?'['+ITEMS[S.sel].name+'] 사용 → ':'')+g.dataset.name;
+    objLabel.classList.add('show'); objLabel.classList.toggle('use',!!S.sel);
+  } else objLabel.classList.remove('show');
+});
+roomHost.addEventListener('mouseleave',()=>objLabel.classList.remove('show'));
+
+function goRoom(d){
+  if(!S.running || S.over) return;
+  const n=S.room+d; if(n<0||n>2) return;
+  S.room=n; Snd.click(); Snd.tone(300,.15,'sine',.05,600);
+  objLabel.classList.remove('show');
+  renderRoom();
+  if(!S.visited[n]){
+    S.visited[n]=true;
+    if(n===1) log('수하물 검색대 진입. 컨베이어 벨트가 멈춰 있고, 벤치 위에 서류들이 흩어져 있다.','info');
+    if(n===2) log('비상 서버실 진입. 붉은 비상등만이 깜박인다. 서버 대부분이 전원을 잃었다.','info');
+  }
+}
+$('#navL').addEventListener('click',()=>goRoom(-1));
+$('#navR').addEventListener('click',()=>goRoom(1));
+
+$('#btnSound').addEventListener('click',()=>{ Snd.init(); Snd.toggle(); Snd.click(); renderHUD(); });
+
+document.addEventListener('keydown',e=>{
+  if(modal.classList.contains('show')){
+    if(e.key==='Escape'){ closeModal(); return; }
+    if(modalKey){ modalKey(e); if(e.key==='Backspace'||e.key==='Enter') e.preventDefault(); }
+    return;
+  }
+  if(!S.running || S.over) return;
+  if(e.key==='ArrowLeft') goRoom(-1);
+  else if(e.key==='ArrowRight') goRoom(1);
+  else if(e.key==='Escape' && S.sel){ S.sel=null; renderInv(); }
+});
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('selectstart',e=>{ if(!e.target.closest || !e.target.closest('.log,.screen,.term')) e.preventDefault(); });
+
+/* =========================================================
+   TIMER / GAME FLOW
+   ========================================================= */
+setInterval(()=>{
+  if(!S.running || S.over) return;
+  S.timeLeft--; S.elapsed++;
+  if(S.timeLeft<=60 && S.timeLeft>0) Snd.tick();
+  else if(S.elapsed%8===0) Snd.beep();
+  if(S.timeLeft===300) log('⚠ 경고: 질소 소화 모드 전환까지 5분.','warn');
+  if(S.timeLeft===60) log('⚠ 최종 경고: 60초 남음!','warn');
+  renderHUD();
+  if(S.timeLeft<=0) gameOver();
+},1000);
+
+function startGame(){
+  Snd.init();
+  $('#startScreen').classList.remove('show');
+  S.running=true;
+  renderRoom(); renderInv();
+  logEl.innerHTML='';
+  log('SYSTEM: 관제실 봉쇄 프로토콜 가동 — 20:00 후 질소 소화 모드 전환.','warn');
+  log('보안 통제실. 출구 철문은 잠겨 있고, 모니터에는 경보 기록이 떠 있다. 오브젝트를 클릭해 조사하라.','info');
+  Snd.unlock();
+}
+function gameOver(){
+  if(S.over) return;
+  S.over=true; S.running=false; S.timeLeft=0;
+  closeModal(); renderHUD();
+  Snd.lose(); flash(false);
+  log('✖ TIME OVER — 질소 소화 모드 가동.','warn');
+  $('#endCard').className='card bad';
+  $('#endCard').innerHTML=
+    '<h1>GAME OVER</h1><h2>LOCKDOWN COMPLETE</h2>'+
+    '<p style="text-align:center">봉쇄 타이머가 00:00에 도달했다.<br>관제실 전체가 질소 소화 모드로 전환되었다…</p>'+
+    '<div class="stats"><div><small>경과 시간</small><b>'+fmt(S.elapsed)+'</b></div><div><small>오답</small><b>'+S.wrong+'회</b></div><div><small>힌트</small><b>'+S.hints+'회</b></div></div>'+
+    '<p style="text-align:center" class="dm">진행도: '+progressText()+'</p>'+
+    '<button class="btn big danger" id="btnRetry">다시 도전하기 ↻</button>';
+  $('#endScreen').classList.add('show');
+  $('#btnRetry').onclick=resetGame;
+}
+function progressText(){
+  const f=S.f, steps=[f.forged,f.safeOpen,f.uv,f.lockerOpen,f.fuseIn,f.wires,f.decrypted,f.cardIn];
+  return steps.filter(Boolean).length+' / '+steps.length+' 단계 해결';
+}
+function gradeOf(){
+  const t=S.elapsed, w=S.wrong, h=S.hints;
+  if(t<=600 && w===0 && h===0) return 'S';
+  if(t<=840 && w<=2 && h<=1) return 'A';
+  if(t<=1080 && w<=5 && h<=3) return 'B';
+  return 'C';
+}
+function doEscape(){
+  if(S.over) return;
+  S.over=true; S.running=false;
+  Snd.win(); flash(true);
+  log('✔ OVERRIDE ACCEPTED — 출구 철문 개방. 탈출 성공!','ok');
+  const g=gradeOf();
+  const msg={S:'완벽한 분석가. 단 한 번의 실수도 없이 봉쇄를 돌파했다.',A:'뛰어난 판단력. 공항 보안팀이 스카우트를 고려 중이다.',B:'무사히 탈출했다. 하지만 몇 번의 위기가 있었다.',C:'간신히 탈출! 다음엔 더 빠르고 정확하게.'}[g];
+  setTimeout(()=>{
+    $('#endCard').className='card';
+    $('#endCard').innerHTML=
+      '<h1>ESCAPED</h1><h2>GATE 404 · LOCKDOWN BREACHED</h2>'+
+      '<div class="grade '+g+'">'+g+'</div>'+
+      '<p style="text-align:center">'+msg+'</p>'+
+      '<div class="stats"><div><small>탈출 시간</small><b>'+fmt(S.elapsed)+'</b></div><div><small>오답</small><b>'+S.wrong+'회</b></div><div><small>남은 시간</small><b>'+fmt(S.timeLeft)+'</b></div></div>'+
+      '<p style="text-align:center" class="dm">사용한 힌트: '+S.hints+'회 · 패널티 총 -'+fmt(S.penalty)+'</p>'+
+      '<div class="gtable">S : 10분 이내 · 오답 0 · 힌트 0<br>A : 14분 이내 · 오답 2 이하 · 힌트 1 이하<br>B : 18분 이내 · 오답 5 이하 · 힌트 3 이하<br>C : 그 외 탈출 성공</div>'+
+      '<div class="row center" style="margin-top:16px"><button class="btn big" id="btnRetry">다시 플레이 ↻</button></div>';
+    $('#endScreen').classList.add('show');
+    $('#btnRetry').onclick=resetGame;
+  },1100);
+}
+function resetGame(){
+  Snd.click();
+  S=newState();
+  $('#endScreen').classList.remove('show');
+  closeModal();
+  startGame();
+}
+
+$('#btnStart').addEventListener('click',startGame);
+
+// initial paint (behind start screen)
+renderRoom(); renderInv();
+})();
+</script>
+</body>
+</html>
